@@ -4,7 +4,7 @@ import { montserrat } from "@/styles/fonts"
 
 export const Header = () => {
     return (
-        <div className={montserrat.className + " w-full flex flex-row items-center px-[120px] justify-between bg-[#0E0E0E]"}>
+        <div className={montserrat.className + " w-full flex flex-row items-center px-[120px] justify-between absolute z-2 py-2"}>
             <Image 
                 src={Logo}
                 priority
