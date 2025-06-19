@@ -1,14 +1,29 @@
 import { Button } from "@/components/Button"
 import Background from "@/components/vanta.background"
+import Image from "next/image"
+import FirstImage from "@/assets/images/uwD2RTfN.jpg"
+import SecondImage from "@/assets/images/7jr3YyEb.jpg"
+import Icon from "@/assets/images/Frame.svg"
 
 export const Hero = () => {
     return (
-        <Background className="py-[300px] px-[120px]">
-            <div className="w-full flex items-center justify-start">
-                <div className="flex flex-col gap-y-[32px] items-start">
-                    <h1 className="text-white font-[700] text-[60px]"> <span className="text-[#A3E635]">Веб-разработка</span> <br /> без лишнего</h1>
-                    <p className="text-[28px] font-[400] text-[#ffffff]">Создаём современные, быстрые и минималистичные сайты и веб-приложения под ключ. От идеи до продакшена.</p>
-                    <Button title="Хочу сайт!"/>
+        <Background className="py-[100px] px-[120px]">
+            <div className="">
+                <div className="flex flex-row ">
+                    <p className="text-[100px] font-bold text-[#fff]">Креативная</p>
+                </div>
+                <div className="flex flex-row items-center gap-x-[24px]">
+                    <Image alt="" src={FirstImage} className="rounded-full object-cover w-full h-[100px] bg-[#606060] ml-[-25%] max-w-1/2"></Image>                
+                    <p className="text-[100px] font-bold text-[#6E29E8]">Студия</p>
+                </div>
+                <div className="flex flex-row items-center gap-x-[24px]">
+                    <p className="text-[100px] font-bold text-[#fff]">Разработки</p>
+                    <div className="relative w-full">
+                        <Image alt="" src={SecondImage} className="rounded-full object-cover w-full h-[100px] bg-[#606060]"></Image>                
+                        <div className="absolute mt-[5px] ml-[5px] top-0 left-0 h-[90px] w-[90px] rounded-full bg-white flex items-center justify-center">
+                            <Image src={Icon} alt="" className="w-14 h-14"/>
+                        </div>
+                    </div>
                 </div>
             </div>
         </Background>

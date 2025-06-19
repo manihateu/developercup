@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import WAVES from 'vanta/dist/vanta.waves.min';
+import WAVES from 'vanta/dist/vanta.halo.min';
 import * as THREE from 'three';
 
 export default function Background({ children, ...rest }: React.ComponentPropsWithoutRef<"div">) {
