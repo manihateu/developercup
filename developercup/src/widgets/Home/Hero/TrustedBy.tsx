@@ -12,8 +12,8 @@ export default function TrustedBy() {
   return (
     <section className="bg-[#101342] py-12">
       <div className="max-w-6xl mx-auto px-6 text-center">
-        <h2 className="text-3xl font-semibold text-white mb-8">
-          Нам доверяют
+        <h2 className="text-4xl font-bold text-center text-white mb-8">
+          👋 Нам доверяют
         </h2>
 
         <motion.div
