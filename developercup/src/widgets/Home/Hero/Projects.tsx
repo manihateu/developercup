@@ -8,17 +8,18 @@ const projects = [
     emoji: "🧠",
   },
   {
-    title: "Лендинги",
+    title: "Лендинг",
     description:
       "Next.js + кастомная админка по усмотрению.",
     emoji: "🎮",
   },
   {
-    title: "Высоконагруженные приложения",
+    title: "Высоконагруженное приложение",
     description:
       "React + Effector способны на все!",
     emoji: "📊",
   },
+  
 ];
 
 export default function Projects() {
