@@ -6,7 +6,7 @@ export default function ContactForm() {
     name: "",
     email: "",
     message: "",
-    topic: "project",
+    topic: "",
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -63,16 +63,15 @@ export default function ContactForm() {
               value={form.email}
               onChange={handleChange}
             />
-            <select
+            <input
+              type="text"
               name="topic"
+              required
+              placeholder="Что хотите заказать? (Пример: сайт, консультация)"
               className="w-full bg-[#1b1e4e] text-white border border-white/10 rounded-xl px-4 py-3 focus:ring-2 focus:ring-fuchsia-600 outline-none"
               value={form.topic}
               onChange={handleChange}
-            >
-              <option value="project">Новый проект</option>
-              <option value="consult">Консультация</option>
-              <option value="other">Другое</option>
-            </select>
+            />
             <textarea
               name="message"
               required

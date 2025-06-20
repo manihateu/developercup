@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Logo from "@/assets/images/Logo.svg"
 import { montserrat } from "@/styles/fonts"
+import Link from "next/link"
 
 export const Header = () => {
     return (
@@ -12,10 +13,9 @@ export const Header = () => {
                 className="h-[60px] w-[120px]"
             />
             <div className="flex flex-row items-center gap-x-[80px]">
-                <p className="font-[400] text-[16px] text-white">Услуги</p>
-                <p className="font-[400] text-[16px] text-white">Проекты</p>
-                <p className="font-[400] text-[16px] text-white">Отзывы</p>
-                <p className="font-[400] text-[16px] text-white">Контакты</p>
+                <Link href={"/services"} className="font-[400] text-[16px] text-white">Услуги</Link>
+                <Link href={"/projects"} className="font-[400] text-[16px] text-white">Проекты</Link>
+                <Link href={"/reviews"} className="font-[400] text-[16px] text-white">Отзывы</Link>
             </div>
         </div>
     )
