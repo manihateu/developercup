@@ -45,8 +45,8 @@ export default function Services() {
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 30 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.2 + index * 0.2, duration: 0.5 }}
+              animate={inView ? { opacity: 1, y: 20 } : {}}
+              transition={{ delay: 0.2, duration: 0.3 }}
               className="bg-[#1b1e4e] p-6 rounded-2xl shadow-xl border border-white/10 backdrop-blur-md cursor-pointer"
               onClick={() => setSelected(index)}
               whileHover={{ scale: 1.02 }}

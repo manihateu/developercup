@@ -14,9 +14,9 @@ const projects = [
     emoji: "🎮",
   },
   {
-    title: "CMS Панель",
+    title: "Высоконагруженные приложения",
     description:
-      "Кастомный UI на Strapi. Быстрый доступ к редактированию всего контента.",
+      "React + Effector способны на все!",
     emoji: "📊",
   },
 ];
