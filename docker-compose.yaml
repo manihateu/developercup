@@ -1,7 +1,7 @@
 services:
   nextjs:
     build:
-      context: ./frontend
+      context: ./developercup
     container_name: nextjs-app
     ports:
       - "3228:3000"
