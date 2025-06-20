@@ -43,7 +43,7 @@ export default function TrustedBy() {
               <Image
                 src={src}
                 alt={`Логотип клиента ${index + 1}`}
-                className="max-h-12 object-contain grayscale hover:grayscale-0 transition-all duration-300"
+                className="max-h-12 object-contain sm:grayscale hover:grayscale-0 transition-all duration-300"
                 loading="lazy"
               />
             </motion.div>
