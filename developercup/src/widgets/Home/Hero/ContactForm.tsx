@@ -82,7 +82,7 @@ export default function ContactForm() {
             />
             <button
               type="submit"
-              className="bg-fuchsia-600 hover:bg-fuchsia-700 text-white w-full py-3 rounded-xl font-semibold transition"
+              className="bg-fuchsia-600 cursor-pointer hover:bg-fuchsia-700 text-white w-full py-3 rounded-xl font-semibold transition"
             >
               Отправить сообщение
             </button>
