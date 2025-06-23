@@ -32,7 +32,7 @@ export default function WebDevelopmentPage() {
         </div>
 
         <div className="w-full max-w-2xl absolute z-0 lg:static">
-          <KeyboardModel />
+          {/* <KeyboardModel /> */}
         </div>
       </div>
       <StackDiagram />
