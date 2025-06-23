@@ -60,13 +60,13 @@ export const Header = () => {
                     className="block py-1 text-black"
                   >
                     Дизайн
-                  </Link>
+                  </Link> */}
                   <Link
-                    href="/services/branding"
+                    href="/services/ci-cd"
                     className="block py-1 text-black"
                   >
                     CI/CD
-                  </Link> */}
+                  </Link>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -114,7 +114,7 @@ export const Header = () => {
                 <div className="ml-4 mt-2 flex flex-col gap-5 text-sm text-gray-500">
                   <Link href="/services/web-development">Веб-разработка</Link>
                   <Link href="/services/mobile-development">Мобильная разработка</Link>
-                  {/* <Link href="/services/branding">Брендинг</Link> */}
+                  <Link href="/services/ci-cd">CI/CD</Link>
                 </div>
               </div>
 
