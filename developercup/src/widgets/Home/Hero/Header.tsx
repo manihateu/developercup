@@ -97,31 +97,31 @@ export const Header = () => {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", bounce: 0.2 }}
-            className="fixed top-0 right-0 w-3/4 h-full bg-black z-20 p-6 flex flex-col gap-6"
+            className="fixed top-0 right-0 w-3/4 h-full bg-white rounded-l-xl z-20 p-6 flex flex-col gap-6"
           >
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-white text-[22px]">Меню</h2>
+              <h2 className="text-black text-[22px]">Меню</h2>
               <button onClick={() => setDrawerOpen(false)}>
-                <X size={28} className="text-white" />
+                <X size={28} className="text-black" />
               </button>
             </div>
 
-            <div className="flex flex-col gap-4">
-              <details className="group">
-                <summary className="cursor-pointer text-white text-[16px]">
+            <div className="flex flex-col gap-5">
+              <div className="group">
+                <div className="cursor-pointer text-black text-[16px]">
                   Услуги
-                </summary>
-                <div className="ml-4 mt-2 flex flex-col gap-2 text-sm text-gray-300">
+                </div>
+                <div className="ml-4 mt-2 flex flex-col gap-5 text-sm text-gray-500">
                   <Link href="/services/web">Веб-разработка</Link>
                   <Link href="/services/design">Дизайн</Link>
                   <Link href="/services/branding">Брендинг</Link>
                 </div>
-              </details>
+              </div>
 
-              <Link href="/projects" className="text-white text-[16px]">
+              <Link href="/projects" className="text-black text-[16px]">
                 Проекты
               </Link>
-              <Link href="/reviews" className="text-white text-[16px]">
+              <Link href="/reviews" className="text-black text-[16px]">
                 Отзывы
               </Link>
             </div>
