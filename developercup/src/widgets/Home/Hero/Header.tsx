@@ -1,23 +1,133 @@
-import Image from "next/image"
-import Logo from "@/assets/images/Logo.svg"
-import { montserrat } from "@/styles/fonts"
-import Link from "next/link"
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import { montserrat } from "@/styles/fonts";
+import { Menu, X } from "lucide-react";
 
 export const Header = () => {
-    return (
-        <div className={montserrat.className + " w-full flex flex-row items-center px-3 sm:px-12 lg:px-[120px] justify-between absolute z-2 py-2"}>
-            {/* <Image 
-                src={Logo}
-                priority
-                alt="Logo"
-                className="h-[60px] w-[120px]"
-            /> */}
-            <h2 className="text-white text-[26px]">Developercup</h2>
-            <div className="flex-row items-center gap-x-[80px] hidden md:flex">
-                <Link href={"/services"} className="font-[400] text-[16px] text-white">Услуги</Link>
-                <Link href={"/projects"} className="font-[400] text-[16px] text-white">Проекты</Link>
-                <Link href={"/reviews"} className="font-[400] text-[16px] text-white">Отзывы</Link>
+  const [isDrawerOpen, setDrawerOpen] = useState(false);
+  const [isDropdownOpen, setDropdownOpen] = useState(false);
+
+  return (
+    <header className={montserrat.className + " w-full absolute z-10"}>
+      <div className="flex justify-between items-center px-4 sm:px-12 lg:px-[120px] py-4">
+        <Link href="/" className="text-white text-[26px]">
+          Developercup
+        </Link>
+
+        {/* Desktop nav */}
+        <nav className="hidden md:flex items-center gap-x-[60px] relative">
+          <div
+            className="relative"
+            // onMouseEnter={() => setDropdownOpen(true)}
+            // onMouseLeave={() => setDropdownOpen(false)}
+            onClick={() => setDropdownOpen((open) => !open)}
+          >
+            <button className="font-[400] text-[16px] text-white cursor-pointer">
+              Услуги
+            </button>
+
+            <AnimatePresence>
+              {isDropdownOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="absolute top-full mt-2 bg-white rounded-lg shadow-lg py-2 px-4"
+                >
+                  <Link
+                    href="/services/web-development"
+                    className="block py-1 text-black text-nowrap"
+                  >
+                    Веб-разработка
+                  </Link>
+                  <Link
+                    href="/services/design"
+                    className="block py-1 text-black text-nowrap"
+                  >
+                    Мобильное приложение
+                  </Link>
+                  <Link
+                    href="/services/design"
+                    className="block py-1 text-black text-nowrap"
+                  >
+                    Боты
+                  </Link>
+                  <Link
+                    href="/services/design"
+                    className="block py-1 text-black"
+                  >
+                    Дизайн
+                  </Link>
+                  <Link
+                    href="/services/branding"
+                    className="block py-1 text-black"
+                  >
+                    CI/CD
+                  </Link>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <Link href="/projects" className="font-[400] text-[16px] text-white">
+            Проекты
+          </Link>
+          <Link href="/reviews" className="font-[400] text-[16px] text-white">
+            Отзывы
+          </Link>
+        </nav>
+
+        {/* Mobile burger */}
+        <button
+          onClick={() => setDrawerOpen(true)}
+          className="md:hidden text-white"
+        >
+          <Menu size={28} />
+        </button>
+      </div>
+
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {isDrawerOpen && (
+          <motion.aside
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", bounce: 0.2 }}
+            className="fixed top-0 right-0 w-3/4 h-full bg-black z-20 p-6 flex flex-col gap-6"
+          >
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-white text-[22px]">Меню</h2>
+              <button onClick={() => setDrawerOpen(false)}>
+                <X size={28} className="text-white" />
+              </button>
             </div>
-        </div>
-    )
-}
+
+            <div className="flex flex-col gap-4">
+              <details className="group">
+                <summary className="cursor-pointer text-white text-[16px]">
+                  Услуги
+                </summary>
+                <div className="ml-4 mt-2 flex flex-col gap-2 text-sm text-gray-300">
+                  <Link href="/services/web">Веб-разработка</Link>
+                  <Link href="/services/design">Дизайн</Link>
+                  <Link href="/services/branding">Брендинг</Link>
+                </div>
+              </details>
+
+              <Link href="/projects" className="text-white text-[16px]">
+                Проекты
+              </Link>
+              <Link href="/reviews" className="text-white text-[16px]">
+                Отзывы
+              </Link>
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+};

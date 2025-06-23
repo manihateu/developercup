@@ -9,17 +9,14 @@ const projects = [
   },
   {
     title: "Лендинг",
-    description:
-      "Next.js + кастомная админка по усмотрению.",
+    description: "Next.js + кастомная админка по усмотрению.",
     emoji: "🎮",
   },
   {
     title: "Высоконагруженное приложение",
-    description:
-      "React + Effector способны на все!",
+    description: "React + Effector способны на все!",
     emoji: "📊",
   },
-  
 ];
 
 export default function Projects() {
@@ -33,9 +30,12 @@ export default function Projects() {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">🚀 Мы уже сделали</h2>
+          <h2 className="text-4xl md:text-5xl font-bold mb-6">
+            🚀 Мы уже сделали
+          </h2>
           <p className="text-gray-300 mb-4">
-            Мы не просто пишем код — мы создаём продукты. Вот несколько свежих работ:
+            Мы не просто пишем код — мы создаём продукты. Вот несколько свежих
+            работ:
           </p>
           {/* <ul className="space-y-3 text-gray-400 text-sm list-disc list-inside">
             <li>AI чат с нейросетевыми подсказками</li>

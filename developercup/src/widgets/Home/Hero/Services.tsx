@@ -64,13 +64,21 @@ export default function Services() {
               whileHover={{ scale: 1.02 }}
               layoutId={`card-container-${index}`}
             >
-              <motion.div layoutId={`card-icon-${index}`} className="text-3xl mb-3">
+              <motion.div
+                layoutId={`card-icon-${index}`}
+                className="text-3xl mb-3"
+              >
                 {service.icon}
               </motion.div>
-              <motion.h3 layoutId={`card-title-${index}`} className="text-xl font-semibold mb-2">
+              <motion.h3
+                layoutId={`card-title-${index}`}
+                className="text-xl font-semibold mb-2"
+              >
                 {service.title}
               </motion.h3>
-              <p className="text-sm text-gray-300 line-clamp-3">{service.description}</p>
+              <p className="text-sm text-gray-300 line-clamp-3">
+                {service.description}
+              </p>
             </motion.div>
           ))}
         </div>
@@ -96,13 +104,21 @@ export default function Services() {
                 exit={{ opacity: 0, scale: 0.8 }}
                 transition={{ duration: 0.4 }}
               >
-                <motion.div layoutId={`card-icon-${selected}`} className="text-5xl mb-6">
+                <motion.div
+                  layoutId={`card-icon-${selected}`}
+                  className="text-5xl mb-6"
+                >
                   {services[selected].icon}
                 </motion.div>
-                <motion.h3 layoutId={`card-title-${selected}`} className="text-3xl font-bold mb-4">
+                <motion.h3
+                  layoutId={`card-title-${selected}`}
+                  className="text-3xl font-bold mb-4"
+                >
                   {services[selected].title}
                 </motion.h3>
-                <p className="text-lg text-gray-300">{services[selected].description}</p>
+                <p className="text-lg text-gray-300">
+                  {services[selected].description}
+                </p>
 
                 <button
                   onClick={() => setSelected(null)}

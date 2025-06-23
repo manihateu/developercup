@@ -9,13 +9,17 @@ export default function ContactForm() {
     topic: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
+  ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-  
+
     try {
       await fetch("/api/sendForm/", {
         method: "POST",
@@ -26,18 +30,20 @@ export default function ContactForm() {
           ...form,
         }),
       });
-  
+
       setSubmitted(true);
     } catch (error) {
-        alert("Ошибка при отправке. Попробуйте позже.");
-        console.error("Telegram Error:", error);
+      alert("Ошибка при отправке. Попробуйте позже.");
+      console.error("Telegram Error:", error);
     }
   };
 
   return (
     <section className="bg-[#0d1034] text-white py-24 relative">
       <div className="max-w-xl mx-auto px-4">
-        <h2 className="text-4xl font-bold mb-10 text-center">📬 Напишите нам</h2>
+        <h2 className="text-4xl font-bold mb-10 text-center">
+          📬 Напишите нам
+        </h2>
 
         {submitted ? (
           <div className="text-center text-green-400 font-medium">

@@ -1,12 +1,9 @@
 import { motion } from "framer-motion";
-import WorkWave from "@/assets/logos/logotype.png"
-import RimSol from "@/assets/logos/logo.svg"
+import WorkWave from "@/assets/logos/logotype.png";
+import RimSol from "@/assets/logos/logo.svg";
 import Image from "next/image";
 
-const logos = [
-  WorkWave,
-  RimSol
-];
+const logos = [WorkWave, RimSol];
 
 export default function TrustedBy() {
   return (
