@@ -145,7 +145,7 @@ export default function WebDevelopmentPage() {
                   </div>
                   <p className="text-sm text-indigo-200">{step.desc}</p>
                 </motion.div>
-              ))}
+              ))}asd
             </div>
           </motion.div>
         </div>
