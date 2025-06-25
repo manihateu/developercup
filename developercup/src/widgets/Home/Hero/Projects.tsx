@@ -53,11 +53,11 @@ export default function Projects() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.2 }}
               viewport={{ once: true }}
-              className="bg-[#1b1e4e] p-6 rounded-2xl border border-white/10 shadow-md hover:shadow-lg transition"
+              className="bg-[#1b1e4e] p-3 md:p-6 rounded-2xl border border-white/10 shadow-md hover:shadow-lg transition"
             >
               <div className="flex items-center gap-4 mb-2">
-                <div className="text-3xl">{p.emoji}</div>
-                <h3 className="text-lg font-semibold">{p.title}</h3>
+                <div className="text-xl md:text-3xl">{p.emoji}</div>
+                <h3 className="text-md md:text-lg font-semibold">{p.title}</h3>
               </div>
               <p className="text-gray-300 text-sm">{p.description}</p>
             </motion.div>
