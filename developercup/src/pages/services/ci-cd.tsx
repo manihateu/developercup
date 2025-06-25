@@ -21,7 +21,7 @@ export default function CICDPage() {
 
       {/* Features - Оригинально */}
       <section className="py-24 px-6 md:px-20 relative">
-        <h2 className="text-4xl font-bold text-center mb-20 text-fuchsia-200">Что мы автоматизируем</h2>
+        <h2 className="text-3xl md:text-4xl font-bold text-center mb-20 text-fuchsia-200">Что мы автоматизируем</h2>
         <div className="relative max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16">
           {[
             {
