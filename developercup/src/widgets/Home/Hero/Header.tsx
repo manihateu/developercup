@@ -5,6 +5,8 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { montserrat } from "@/styles/fonts";
 import { Menu, X } from "lucide-react";
+import Logo from "@/assets/images/logo_bg.jpg"
+import Image from "next/image";
 
 export const Header = () => {
   const [isDrawerOpen, setDrawerOpen] = useState(false);
@@ -13,9 +15,17 @@ export const Header = () => {
   return (
     <header className={montserrat.className + " w-full absolute z-10"}>
       <div className="flex justify-between items-center px-4 sm:px-12 lg:px-[120px] py-4">
-        <Link href="/" className="text-white text-[26px]">
-          Developercup
-        </Link>
+        <div className="flex gap-x-5 items-center">
+            <Image 
+                src={Logo}
+                alt="logo"
+                className="w-10 h-10 rounded-xl"
+            />
+            <Link href="/" className="text-white text-[26px]">
+            Developercup
+            </Link>
+        </div>
+        
 
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-x-[60px] relative">
