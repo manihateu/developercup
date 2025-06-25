@@ -7,11 +7,14 @@ import { montserrat } from "@/styles/fonts";
 import { Menu, X } from "lucide-react";
 import Logo from "@/assets/images/logo_bg.jpg";
 import Image from "next/image";
+import { useRouter } from "next/router";
 
 export const Header = () => {
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const [isDropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const activeLink = router.pathname;
   // Закрытие dropdown при клике вне
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -112,9 +115,9 @@ export const Header = () => {
                 <motion.aside
                     initial={{ x: "100%" }}
                     animate={{ x: 0 }}
-                    exit={{ x: "100%" }}
+                    exit={{ x: "105%" }}
                     transition={{ type: "spring", bounce: 0.2 }}
-                    className="fixed top-0 right-0 w-3/4 h-full bg-white rounded-l-xl z-20 p-6 flex flex-col gap-6 z-[999]"
+                    className="fixed top-0 right-0 w-3/4 h-[calc(100%-24px)] bg-white rounded-xl m-3 z-20 p-6 flex flex-col gap-6 z-[999]"
                 >
                     <div className="flex justify-between items-center mb-6">
                     <h2 className="text-black text-[22px]">Меню</h2>
@@ -128,10 +131,10 @@ export const Header = () => {
                         <div className="cursor-pointer text-black text-[16px]">
                         Услуги
                         </div>
-                        <div className="ml-4 mt-2 flex flex-col gap-5 text-sm text-gray-500">
-                        <Link href="/services/web-development">Веб-разработка</Link>
-                        <Link href="/services/mobile-development">Мобильная разработка</Link>
-                        <Link href="/services/ci-cd">CI/CD</Link>
+                        <div className="ml-4 mt-2 flex flex-col gap-6 text-sm text-gray-500">
+                        <Link className={`p-2 rounded-full text-center ${activeLink === "/services/web-development" ? "bg-fuchsia-400 font-bold text-white" : "bg-gray-200"}`} href="/services/web-development">Веб-разработка</Link>
+                        <Link className={`p-2 rounded-full text-center ${activeLink === "/services/mobile-development" ? "bg-fuchsia-400 font-bold text-white" : "bg-gray-200"}`} href="/services/mobile-development">Мобильная разработка</Link>
+                        <Link className={`p-2 rounded-full text-center ${activeLink === "/services/ci-cd" ? "bg-fuchsia-400 font-bold text-white" : "bg-gray-200"}`} href="/services/ci-cd">CI/CD</Link>
                         </div>
                     </div>
 
