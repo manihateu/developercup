@@ -11,7 +11,7 @@ export default function CICDPage() {
     >
       {/* Hero Section */}
       <section className="py-28 px-6 md:px-20 flex flex-col items-center text-center gap-6">
-        <h1 className="text-5xl md:text-6xl font-extrabold leading-tight bg-gradient-to-r from-fuchsia-300 via-indigo-300 to-purple-300 text-transparent bg-clip-text max-w-4xl">
+        <h1 className="text-3xl md:text-5xl md:text-6xl font-extrabold leading-tight bg-gradient-to-r from-fuchsia-300 via-indigo-300 to-purple-300 text-transparent bg-clip-text max-w-4xl">
           Автоматизируем CI/CD<br /> и DevOps-процессы
         </h1>
         <p className="text-lg text-indigo-200 max-w-2xl">
@@ -82,7 +82,7 @@ export default function CICDPage() {
         transition={{ duration: 0.6 }}
         className="py-24 px-6 text-center bg-gradient-to-br from-fuchsia-700/20 to-purple-800/20 border-t border-indigo-500/20"
       >
-        <h2 className="text-4xl font-bold text-white mb-4">Автоматизировать всё</h2>
+        <h2 className="text-2xl md:text-4xl font-bold text-white mb-4">Автоматизировать всё</h2>
         <p className="text-indigo-200 text-lg mb-6 max-w-2xl mx-auto">
           Поможем внедрить CI/CD, деплой на любой инфраструктуре, настроить DevOps с нуля или улучшить текущие процессы.
         </p>
