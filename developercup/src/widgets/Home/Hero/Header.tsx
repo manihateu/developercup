@@ -36,77 +36,80 @@ export const Header = () => {
   }, [isDropdownOpen]);
 
   return (
-    <header className={montserrat.className + " w-full absolute z-[999]"}>
-      <div className="flex justify-between items-center px-4 sm:px-12 lg:px-[120px] py-4">
-        <div className="flex gap-x-5 items-center">
-          <Image
-            src={Logo}
-            alt="logo"
-            className="w-10 h-10 rounded-xl"
-          />
-          <Link href="/" className="text-white text-[26px]">
-            Developercup
-          </Link>
-        </div>
-
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-x-[60px] relative">
-          <div
-            className="relative"
-            onClick={() => setDropdownOpen((open) => !open)}
-            ref={dropdownRef}
-          >
-            <button className="font-[400] text-[16px] text-white cursor-pointer">
-              Услуги
-            </button>
-
-            <AnimatePresence>
-              {isDropdownOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="absolute top-full mt-2 bg-white rounded-lg shadow-lg py-2 px-4"
-                >
-                  <Link
-                    href="/services/web-development"
-                    className="block py-1 text-black text-nowrap"
-                  >
-                    Веб-разработка
-                  </Link>
-                  <Link
-                    href="/services/mobile-development"
-                    className="block py-1 text-black text-nowrap"
-                  >
-                    Мобильное приложение
-                  </Link>
-                  <Link
-                    href="/services/ci-cd"
-                    className="block py-1 text-black"
-                  >
-                    CI/CD
-                  </Link>
-                </motion.div>
-              )}
-            </AnimatePresence>
+    <header className={montserrat.className + " w-full fixed z-[999]"}>
+      <div className="p-5">
+        <div className="flex rounded-full border bg-[#0d1034] justify-between items-center px-4 sm:px-12 lg:px-[120px] py-4">
+          <div className="flex gap-x-5 items-center">
+            <Image
+              src={Logo}
+              alt="logo"
+              className="w-10 h-10 rounded-xl"
+            />
+            <Link href="/" className="text-white text-[26px] hidden md:inline">
+              Developercup
+            </Link>
           </div>
 
-          <Link href="/projects" className="font-[400] text-[16px] text-white">
-            Проекты
-          </Link>
-          <Link href="/reviews" className="font-[400] text-[16px] text-white">
-            Отзывы
-          </Link>
-        </nav>
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-x-[60px] relative">
+            <div
+              className="relative"
+              onClick={() => setDropdownOpen((open) => !open)}
+              ref={dropdownRef}
+            >
+              <button className="font-[400] text-[16px] text-white cursor-pointer">
+                Услуги
+              </button>
 
-        {/* Mobile burger */}
-        <button
-          onClick={() => setDrawerOpen(true)}
-          className="md:hidden text-white"
-        >
-          <Menu size={28} />
-        </button>
+              <AnimatePresence>
+                {isDropdownOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="absolute top-full mt-2 bg-white rounded-lg shadow-lg py-2 px-4"
+                  >
+                    <Link
+                      href="/services/web-development"
+                      className="block py-1 text-black text-nowrap"
+                    >
+                      Веб-разработка
+                    </Link>
+                    <Link
+                      href="/services/mobile-development"
+                      className="block py-1 text-black text-nowrap"
+                    >
+                      Мобильное приложение
+                    </Link>
+                    <Link
+                      href="/services/ci-cd"
+                      className="block py-1 text-black"
+                    >
+                      CI/CD
+                    </Link>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <Link href="/projects" className="font-[400] text-[16px] text-white">
+              Проекты
+            </Link>
+            <Link href="/reviews" className="font-[400] text-[16px] text-white">
+              Отзывы
+            </Link>
+          </nav>
+
+          {/* Mobile burger */}
+          <button
+            onClick={() => setDrawerOpen(true)}
+            className="md:hidden text-white"
+          >
+            <Menu size={28} />
+          </button>
+        </div>
       </div>
+      
 
       {/* Mobile drawer */}
       <AnimatePresence>
