@@ -39,16 +39,16 @@ export const Header = () => {
     <header className={montserrat.className + " w-full fixed z-[999]"}>
       <div className="p-5">
         <div className="flex rounded-full border bg-[#0d1034] justify-between items-center px-4 sm:px-12 lg:px-[120px] py-4">
-          <div className="flex gap-x-5 items-center">
+          <Link href="/" className="flex gap-x-5 items-center">
             <Image
               src={Logo}
               alt="logo"
               className="w-10 h-10 rounded-xl"
             />
-            <Link href="/" className="text-white text-[26px] hidden md:inline">
+            <p className="text-white text-[26px] hidden md:inline">
               Developercup
-            </Link>
-          </div>
+            </p>
+          </Link>
 
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-x-[60px] relative">
