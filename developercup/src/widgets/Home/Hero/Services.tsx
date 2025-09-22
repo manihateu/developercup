@@ -40,7 +40,7 @@ export default function Services() {
   const [selected, setSelected] = useState(null);
 
   return (
-    <section className="bg-[#0d1034] text-white py-24 relative overflow-visible">
+    <section className="bg-[#0d1034] text-white py-24 relative -mt-3 rounded-t-3xl overflow-visible">
       <div className="absolute top-0 left-1/2 w-full md:w-[400px] h-[400px] bg-fuchsia-600 opacity-20 rounded-full blur-3xl transform -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
       <div className="max-w-6xl mx-auto px-4" ref={ref}>
         <motion.h2

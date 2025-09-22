@@ -1,5 +1,7 @@
 import * as React from 'react';
 import { motion } from "framer-motion";
+import RimSol from "@/assets/images/rimsol_proj.png"
+import Image from 'next/image';
 
 const projects = [
   {
@@ -7,21 +9,21 @@ const projects = [
     title: "Лендинг",
     description: "Лендинг для компании по защите бренда",
     tags: ["Next.js", "Three.js", "Strapi", "Framer motion", "Tailwind"],
-    image: "/project1.jpg"
+    image: RimSol
   },
   {
     id: 2,
     title: "Веб-приложение",
     description: "Приложение, соединяющее в себе несколько соц. сетей, для удобного общения с лидами.",
     tags: ["React", "Effector", "Typewind", "React aria", "Centryfuge"],
-    image: "/project2.jpg"
+    // image: "/project2.jpg"
   },
   {
     id: 3,
     title: "Мобильное приложение",
     description: "Приложение по поиску времменой работы и подработки",
     tags: ["React Native", "NativeWind", "Reanimated", "MMKV", "Yandex Maps", "Nest.js", "Postgres", "JWT", "Redis", "Docker"],
-    image: "/project3.jpg"
+    // image: "/project3.jpg"
   },
 ];
 
@@ -86,12 +88,12 @@ export default function Projects(props: IProjectsProps) {
               className="bg-[#1e1b4b]/70 backdrop-blur-sm rounded-2xl overflow-hidden border border-purple-900/30 shadow-lg"
             >
               <div className="p-6">
-                <motion.div
+                {project.image ? <Image alt='photo' src={project.image} className='rounded-xl overflow-hidden mb-6 aspect-video bg-gradient-to-br from-purple-900/50 to-pink-800/50 flex items-center justify-center'></Image> : <motion.div
                   whileHover={{ scale: 1.05 }}
                   className="rounded-xl overflow-hidden mb-6 aspect-video bg-gradient-to-br from-purple-900/50 to-pink-800/50 flex items-center justify-center"
                 >
                   <div className="text-5xl">📊</div>
-                </motion.div>
+                </motion.div>}
                 
                 <h3 className="text-2xl font-semibold mb-2">{project.title}</h3>
                 <p className="text-purple-100 mb-4">{project.description}</p>

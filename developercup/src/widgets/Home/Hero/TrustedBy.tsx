@@ -1,9 +1,10 @@
 import { motion } from "framer-motion";
 import WorkWave from "@/assets/logos/logotype.png";
 import RimSol from "@/assets/logos/logo.svg";
+import ConCordia from "@/assets/logos/ConCordia.jpg"
 import Image from "next/image";
 
-const logos = [WorkWave, RimSol];
+const logos = [WorkWave, RimSol, ConCordia];
 
 export default function TrustedBy() {
   return (
@@ -40,7 +41,7 @@ export default function TrustedBy() {
               <Image
                 src={src}
                 alt={`Логотип клиента ${index + 1}`}
-                className="max-h-12 object-contain sm:grayscale hover:grayscale-0 transition-all duration-300"
+                className="max-h-12 object-contain sm:grayscale hover:grayscale-0 transition-all duration-300 rounded-2xl"
                 loading="lazy"
               />
             </motion.div>
