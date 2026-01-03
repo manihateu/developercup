@@ -1,25 +1,61 @@
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import Link from "next/link";
 
-const projects = [
-  {
-    title: "AI Чат для психологов",
-    description:
-      "Expo + Nest.js + PostgreSQL. Встроенный чат с ИИ и гибкая админка.",
-    emoji: "🧠",
-  },
-  {
-    title: "Лендинг",
-    description: "Next.js + кастомная админка по усмотрению.",
-    emoji: "🎮",
-  },
-  {
-    title: "Высоконагруженное приложение",
-    description: "React + Effector способны на все!",
-    emoji: "📊",
-  },
-];
+interface Project {
+  id: number;
+  title: string;
+  description: string;
+  tags: string[];
+  image: string | null;
+  slug: string | null;
+}
 
 export default function Projects() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProjects();
+  }, []);
+
+  const fetchProjects = async () => {
+    try {
+      const response = await fetch('/api/projects');
+      const data = await response.json();
+      // Берем только первые 3 проекта для главной страницы
+      setProjects(data.slice(0, 3));
+    } catch (error) {
+      console.error('Ошибка при загрузке проектов:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getEmoji = (title: string): string => {
+    const lowerTitle = title.toLowerCase();
+    if (lowerTitle.includes('чат') || lowerTitle.includes('ai') || lowerTitle.includes('психолог')) {
+      return '🧠';
+    }
+    if (lowerTitle.includes('лендинг') || lowerTitle.includes('landing')) {
+      return '🎮';
+    }
+    if (lowerTitle.includes('высоконагружен') || lowerTitle.includes('приложение')) {
+      return '📊';
+    }
+    return '🚀';
+  };
+
+  if (loading) {
+    return (
+      <section className="bg-[#101342] py-24">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          <div className="text-white">Загрузка проектов...</div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="bg-[#101342] text-white py-24">
       <div className="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
@@ -37,31 +73,31 @@ export default function Projects() {
             Мы не просто пишем код — мы создаём продукты. Вот несколько свежих
             работ:
           </p>
-          {/* <ul className="space-y-3 text-gray-400 text-sm list-disc list-inside">
-            <li>AI чат с нейросетевыми подсказками</li>
-            <li>NFT-платформа с 3D-визуализацией</li>
-            <li>Панель админа на кастомных компонентах</li>
-          </ul> */}
         </motion.div>
 
         {/* Карточки */}
         <div className="space-y-6">
-          {projects.map((p, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.2 }}
-              viewport={{ once: true }}
-              className="bg-[#1b1e4e] p-3 md:p-6 rounded-2xl border border-white/10 shadow-md hover:shadow-lg transition"
-            >
-              <div className="flex items-center gap-4 mb-2">
-                <div className="text-xl md:text-3xl">{p.emoji}</div>
-                <h3 className="text-md md:text-lg font-semibold">{p.title}</h3>
-              </div>
-              <p className="text-gray-300 text-sm">{p.description}</p>
-            </motion.div>
-          ))}
+          {projects.map((p, i) => {
+            const projectUrl = p.slug ? `/projects/${p.slug}` : `/projects#project-${p.id}`;
+            
+            return (
+              <Link key={p.id} href={projectUrl}>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.2 }}
+                  viewport={{ once: true }}
+                  className="bg-[#1b1e4e] p-3 md:p-6 rounded-2xl border border-white/10 shadow-md hover:shadow-lg transition cursor-pointer hover:border-white/30"
+                >
+                  <div className="flex items-center gap-4 mb-2">
+                    <div className="text-xl md:text-3xl">{getEmoji(p.title)}</div>
+                    <h3 className="text-md md:text-lg font-semibold">{p.title}</h3>
+                  </div>
+                  <p className="text-gray-300 text-sm">{p.description}</p>
+                </motion.div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

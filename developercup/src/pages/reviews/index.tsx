@@ -2,38 +2,36 @@ import * as React from 'react';
 import { motion } from "framer-motion";
 import { StarIcon } from '@heroicons/react/24/solid';
 import ContactForm from '@/widgets/Home/Hero/ContactForm';
+import { useState, useEffect } from 'react';
 
-const testimonials = [
-  {
-    id: 1,
-    name: "Виктор",
-    role: "Стартапер",
-    content: "Ребята быстро поняли задачу, сделали MVP за 2 недели. Отличная коммуникация и крутой UI!",
-    rating: 5,
-    avatar: "/avatar1.jpg"
-  },
-  {
-    id: 2,
-    name: "Павел",
-    role: "CEO",
-    content: "Очень понравилось, как аккуратно подошли к разработке. Все фичи работают стабильно",
-    rating: 5,
-    avatar: "/avatar2.jpg"
-  },
-  {
-    id: 3,
-    name: "Георгий",
-    role: "CEO",
-    content: "Креативный подход и внимание к деталям - вот что отличает этих специалистов. Они смогли воплотить в жизнь даже самые смелые идеи нашего бренда.",
-    rating: 5,
-    avatar: "/avatar3.jpg"
-  },
-];
-
-export interface ITestimonialsProps {
+interface Testimonial {
+  id: number;
+  name: string;
+  role: string;
+  content: string;
+  rating: number;
+  avatar: string | null;
 }
 
-export default function Testimonials(props: ITestimonialsProps) {
+export default function Testimonials() {
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchTestimonials();
+  }, []);
+
+  const fetchTestimonials = async () => {
+    try {
+      const response = await fetch('/api/reviews');
+      const data = await response.json();
+      setTestimonials(data);
+    } catch (error) {
+      console.error('Ошибка при загрузке отзывов:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -51,7 +49,7 @@ export default function Testimonials(props: ITestimonialsProps) {
       opacity: 1, 
       y: 0, 
       transition: { 
-        type: "spring", 
+        type: "spring" as const, 
         stiffness: 100, 
         damping: 10 
       } 
@@ -61,7 +59,7 @@ export default function Testimonials(props: ITestimonialsProps) {
   const hoverCard = {
     y: -10,
     boxShadow: "0 15px 30px -5px rgba(139, 92, 246, 0.3)",
-    transition: { type: "spring", stiffness: 300 }
+    transition: { type: "spring" as const, stiffness: 300 }
   };
 
   const starVariants = {
@@ -72,6 +70,19 @@ export default function Testimonials(props: ITestimonialsProps) {
       transition: { delay: i * 0.1 }
     })
   };
+
+  if (loading) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="relative bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#581c87] text-white min-h-screen py-16 px-4 sm:px-6 lg:px-8 overflow-hidden flex items-center justify-center"
+      >
+        <div className="text-2xl">Загрузка отзывов...</div>
+      </motion.div>
+    );
+  }
 
   return (
     <>
@@ -151,14 +162,29 @@ export default function Testimonials(props: ITestimonialsProps) {
                 whileHover={{ scale: 1.02 }}
                 className="text-lg mb-6 flex-grow italic text-purple-100"
               >
-                "{testimonial.content}"
+                &ldquo;{testimonial.content}&rdquo;
               </motion.p>
               
               {/* Автор */}
               <div className="flex items-center mt-auto">
+                {testimonial.avatar ? (
+                  <motion.img
+                    src={testimonial.avatar}
+                    alt={testimonial.name}
+                    whileHover={{ rotate: 5, scale: 1.1 }}
+                    className="w-12 h-12 rounded-full mr-4 object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                      const fallback = (e.target as HTMLImageElement).nextElementSibling;
+                      if (fallback) {
+                        (fallback as HTMLElement).style.display = 'flex';
+                      }
+                    }}
+                  />
+                ) : null}
                 <motion.div
                   whileHover={{ rotate: 5, scale: 1.1 }}
-                  className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 mr-4 overflow-hidden"
+                  className={`w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 mr-4 overflow-hidden ${testimonial.avatar ? 'hidden' : 'flex'} items-center justify-center`}
                 >
                   <div className="w-full h-full flex items-center justify-center text-xl">
                     {testimonial.name.charAt(0)}

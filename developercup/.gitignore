@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# database
+data/database.db
+data/database.db-journal
+
+# uploaded files
+public/uploads/*
+!public/uploads/.gitkeep

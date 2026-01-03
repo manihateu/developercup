@@ -1,36 +1,35 @@
 import * as React from 'react';
 import { motion } from "framer-motion";
-import RimSol from "@/assets/images/rimsol_proj.png"
 import Image from 'next/image';
+import { useState, useEffect } from 'react';
 
-const projects = [
-  {
-    id: 1,
-    title: "Лендинг",
-    description: "Лендинг для компании по защите бренда",
-    tags: ["Next.js", "Three.js", "Strapi", "Framer motion", "Tailwind"],
-    image: RimSol
-  },
-  {
-    id: 2,
-    title: "Веб-приложение",
-    description: "Приложение, соединяющее в себе несколько соц. сетей, для удобного общения с лидами.",
-    tags: ["React", "Effector", "Typewind", "React aria", "Centryfuge"],
-    // image: "/project2.jpg"
-  },
-  {
-    id: 3,
-    title: "Мобильное приложение",
-    description: "Приложение по поиску времменой работы и подработки",
-    tags: ["React Native", "NativeWind", "Reanimated", "MMKV", "Yandex Maps", "Nest.js", "Postgres", "JWT", "Redis", "Docker"],
-    // image: "/project3.jpg"
-  },
-];
-
-export interface IProjectsProps {
+interface Project {
+  id: number;
+  title: string;
+  description: string;
+  tags: string[];
+  image: string | null;
 }
 
-export default function Projects(props: IProjectsProps) {
+export default function Projects() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProjects();
+  }, []);
+
+  const fetchProjects = async () => {
+    try {
+      const response = await fetch('/api/projects');
+      const data = await response.json();
+      setProjects(data);
+    } catch (error) {
+      console.error('Ошибка при загрузке проектов:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -51,6 +50,19 @@ export default function Projects(props: IProjectsProps) {
     boxShadow: "0 10px 25px -5px rgba(168, 85, 247, 0.4)",
     transition: { duration: 0.3 }
   };
+
+  if (loading) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="relative bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#581c87] text-white min-h-screen py-12 px-4 sm:px-6 lg:px-8 flex items-center justify-center"
+      >
+        <div className="text-2xl">Загрузка проектов...</div>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div
@@ -88,12 +100,26 @@ export default function Projects(props: IProjectsProps) {
               className="bg-[#1e1b4b]/70 backdrop-blur-sm rounded-2xl overflow-hidden border border-purple-900/30 shadow-lg"
             >
               <div className="p-6">
-                {project.image ? <Image alt='photo' src={project.image} className='rounded-xl overflow-hidden mb-6 aspect-video bg-gradient-to-br from-purple-900/50 to-pink-800/50 flex items-center justify-center'></Image> : <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  className="rounded-xl overflow-hidden mb-6 aspect-video bg-gradient-to-br from-purple-900/50 to-pink-800/50 flex items-center justify-center"
-                >
-                  <div className="text-5xl">📊</div>
-                </motion.div>}
+                {project.image ? (
+                  <div className="rounded-xl overflow-hidden mb-6 aspect-video bg-gradient-to-br from-purple-900/50 to-pink-800/50 flex items-center justify-center relative">
+                    <Image 
+                      alt={project.title} 
+                      src={project.image} 
+                      fill
+                      className="object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    className="rounded-xl overflow-hidden mb-6 aspect-video bg-gradient-to-br from-purple-900/50 to-pink-800/50 flex items-center justify-center"
+                  >
+                    <div className="text-5xl">📊</div>
+                  </motion.div>
+                )}
                 
                 <h3 className="text-2xl font-semibold mb-2">{project.title}</h3>
                 <p className="text-purple-100 mb-4">{project.description}</p>

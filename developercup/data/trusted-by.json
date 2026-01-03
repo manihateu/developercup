@@ -1,0 +1,21 @@
+[
+  {
+    "id": 1,
+    "name": "WorkWave",
+    "logo": "/logos/logotype.png",
+    "order": 1
+  },
+  {
+    "id": 2,
+    "name": "RimSol",
+    "logo": "/logos/logo.svg",
+    "order": 2
+  },
+  {
+    "id": 3,
+    "name": "ConCordia",
+    "logo": "/logos/ConCordia.jpg",
+    "order": 3
+  }
+]
+

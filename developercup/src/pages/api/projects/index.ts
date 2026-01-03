@@ -1,0 +1,96 @@
+import type { NextApiRequest, NextApiResponse } from 'next';
+import db from '@/lib/db';
+import { requireAuth } from '@/lib/auth';
+
+interface Project {
+  id: number;
+  title: string;
+  description: string;
+  tags: string[];
+  image: string | null;
+  slug: string | null;
+}
+
+interface ProjectRow {
+  id: number;
+  title: string;
+  description: string;
+  tags: string;
+  image: string | null;
+  slug: string | null;
+}
+
+export default function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method === 'GET') {
+    try {
+      const projects = db.prepare('SELECT * FROM projects ORDER BY id DESC').all() as ProjectRow[];
+      
+      // Преобразуем tags из строки в массив
+      const formattedProjects: Project[] = projects.map(project => ({
+        id: project.id,
+        title: project.title,
+        description: project.description,
+        tags: JSON.parse(project.tags || '[]'),
+        image: project.image,
+        slug: project.slug,
+      }));
+
+      return res.status(200).json(formattedProjects);
+    } catch (error) {
+      console.error('Error reading projects:', error);
+      return res.status(500).json({ error: 'Ошибка при чтении проектов' });
+    }
+  }
+
+  if (req.method === 'POST') {
+    const auth = requireAuth(req, res);
+    if (!auth) return;
+
+    try {
+      const { title, description, tags, image, slug } = req.body;
+
+      if (!title || !description) {
+        return res.status(400).json({ error: 'Название и описание обязательны' });
+      }
+
+      // Генерируем slug из title, если не указан
+      let projectSlug = slug;
+      if (!projectSlug && title) {
+        projectSlug = title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+      }
+
+      const result = db
+        .prepare('INSERT INTO projects (title, description, tags, image, slug, updated_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)')
+        .run(
+          title,
+          description,
+          JSON.stringify(tags || []),
+          image || null,
+          projectSlug || null
+        );
+
+      const newProject = db
+        .prepare('SELECT * FROM projects WHERE id = ?')
+        .get(result.lastInsertRowid) as ProjectRow;
+
+      const formattedProject: Project = {
+        id: newProject.id,
+        title: newProject.title,
+        description: newProject.description,
+        tags: JSON.parse(newProject.tags || '[]'),
+        image: newProject.image,
+        slug: newProject.slug,
+      };
+
+      return res.status(201).json(formattedProject);
+    } catch (error) {
+      console.error('Error creating project:', error);
+      return res.status(500).json({ error: 'Ошибка при создании проекта' });
+    }
+  }
+
+  return res.status(405).json({ error: 'Метод не поддерживается' });
+}

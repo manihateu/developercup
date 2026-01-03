@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "title": "Лендинг",
+    "description": "Лендинг для компании по защите бренда",
+    "tags": ["Next.js", "Three.js", "Strapi", "Framer motion", "Tailwind"],
+    "image": null
+  },
+  {
+    "id": 2,
+    "title": "Веб-приложение",
+    "description": "Приложение, соединяющее в себе несколько соц. сетей, для удобного общения с лидами.",
+    "tags": ["React", "Effector", "Typewind", "React aria", "Centryfuge"],
+    "image": null
+  },
+  {
+    "id": 3,
+    "title": "Мобильное приложение",
+    "description": "Приложение по поиску времменой работы и подработки",
+    "tags": ["React Native", "NativeWind", "Reanimated", "MMKV", "Yandex Maps", "Nest.js", "Postgres", "JWT", "Redis", "Docker"],
+    "image": null
+  }
+]
+
