@@ -9,6 +9,12 @@ interface Project {
   tags: string[];
   image: string | null;
   slug: string | null;
+  content: string | null;
+  technologies: string[] | null;
+  demo_url: string | null;
+  github_url: string | null;
+  client: string | null;
+  year: number | null;
 }
 
 interface ProjectRow {
@@ -18,6 +24,12 @@ interface ProjectRow {
   tags: string;
   image: string | null;
   slug: string | null;
+  content: string | null;
+  technologies: string | null;
+  demo_url: string | null;
+  github_url: string | null;
+  client: string | null;
+  year: number | null;
 }
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -33,6 +45,12 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
         tags: JSON.parse(project.tags || '[]'),
         image: project.image,
         slug: project.slug,
+        content: project.content,
+        technologies: project.technologies ? JSON.parse(project.technologies) : null,
+        demo_url: project.demo_url,
+        github_url: project.github_url,
+        client: project.client,
+        year: project.year,
       }));
 
       return res.status(200).json(formattedProjects);
@@ -47,7 +65,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     if (!auth) return;
 
     try {
-      const { title, description, tags, image, slug } = req.body;
+      const { title, description, tags, image, slug, content, technologies, demo_url, github_url, client, year } = req.body;
 
       if (!title || !description) {
         return res.status(400).json({ error: 'Название и описание обязательны' });
@@ -63,13 +81,19 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       }
 
       const result = db
-        .prepare('INSERT INTO projects (title, description, tags, image, slug, updated_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)')
+        .prepare('INSERT INTO projects (title, description, tags, image, slug, content, technologies, demo_url, github_url, client, year, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)')
         .run(
           title,
           description,
           JSON.stringify(tags || []),
           image || null,
-          projectSlug || null
+          projectSlug || null,
+          content || null,
+          technologies ? JSON.stringify(technologies) : null,
+          demo_url || null,
+          github_url || null,
+          client || null,
+          year || null
         );
 
       const newProject = db
@@ -83,6 +107,12 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
         tags: JSON.parse(newProject.tags || '[]'),
         image: newProject.image,
         slug: newProject.slug,
+        content: newProject.content,
+        technologies: newProject.technologies ? JSON.parse(newProject.technologies) : null,
+        demo_url: newProject.demo_url,
+        github_url: newProject.github_url,
+        client: newProject.client,
+        year: newProject.year,
       };
 
       return res.status(201).json(formattedProject);

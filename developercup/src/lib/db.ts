@@ -32,12 +32,29 @@ export function initDatabase() {
     )
   `);
 
-  // Добавляем поле slug, если его нет (миграция)
-  try {
-    db.exec(`ALTER TABLE projects ADD COLUMN slug TEXT`);
-  } catch (e) {
-    // Колонка уже существует, игнорируем ошибку
-  }
+  // Добавляем поля, если их нет (миграция)
+  const migrations = [
+    { column: 'slug', type: 'TEXT' },
+    { column: 'content', type: 'TEXT' },
+    { column: 'technologies', type: 'TEXT' },
+    { column: 'demo_url', type: 'TEXT' },
+    { column: 'github_url', type: 'TEXT' },
+    { column: 'client', type: 'TEXT' },
+    { column: 'year', type: 'INTEGER' },
+  ];
+
+  migrations.forEach(({ column, type }) => {
+    try {
+      db.exec(`ALTER TABLE projects ADD COLUMN ${column} ${type}`);
+    } catch (e) {
+      // Колонка уже существует, игнорируем ошибку
+    }
+  });
+
+  // Создаем индекс для slug
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_projects_slug ON projects(slug)
+  `);
 
   // Таблица отзывов
   db.exec(`

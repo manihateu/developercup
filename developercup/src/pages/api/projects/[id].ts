@@ -9,6 +9,12 @@ interface Project {
   tags: string[];
   image: string | null;
   slug: string | null;
+  content: string | null;
+  technologies: string[] | null;
+  demo_url: string | null;
+  github_url: string | null;
+  client: string | null;
+  year: number | null;
 }
 
 interface ProjectRow {
@@ -18,6 +24,12 @@ interface ProjectRow {
   tags: string;
   image: string | null;
   slug: string | null;
+  content: string | null;
+  technologies: string | null;
+  demo_url: string | null;
+  github_url: string | null;
+  client: string | null;
+  year: number | null;
 }
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -33,7 +45,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     if (!auth) return;
 
     try {
-      const { title, description, tags, image, slug } = req.body;
+      const { title, description, tags, image, slug, content, technologies, demo_url, github_url, client, year } = req.body;
 
       if (!title || !description) {
         return res.status(400).json({ error: 'Название и описание обязательны' });
@@ -57,13 +69,19 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       }
 
       db.prepare(
-        'UPDATE projects SET title = ?, description = ?, tags = ?, image = ?, slug = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+        'UPDATE projects SET title = ?, description = ?, tags = ?, image = ?, slug = ?, content = ?, technologies = ?, demo_url = ?, github_url = ?, client = ?, year = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
       ).run(
         title,
         description,
         JSON.stringify(tags || []),
         image || null,
         projectSlug || null,
+        content || null,
+        technologies ? JSON.stringify(technologies) : null,
+        demo_url || null,
+        github_url || null,
+        client || null,
+        year || null,
         projectId
       );
 
@@ -78,6 +96,12 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
         tags: JSON.parse(updatedProject.tags || '[]'),
         image: updatedProject.image,
         slug: updatedProject.slug,
+        content: updatedProject.content,
+        technologies: updatedProject.technologies ? JSON.parse(updatedProject.technologies) : null,
+        demo_url: updatedProject.demo_url,
+        github_url: updatedProject.github_url,
+        client: updatedProject.client,
+        year: updatedProject.year,
       };
 
       return res.status(200).json(formattedProject);

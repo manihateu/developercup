@@ -11,6 +11,12 @@ interface Project {
   tags: string[];
   image: string | null;
   slug: string | null;
+  content: string | null;
+  technologies: string[] | null;
+  demo_url: string | null;
+  github_url: string | null;
+  client: string | null;
+  year: number | null;
 }
 
 function AdminProjectsContent() {
@@ -23,6 +29,12 @@ function AdminProjectsContent() {
     tags: '',
     image: '',
     slug: '',
+    content: '',
+    technologies: '',
+    demo_url: '',
+    github_url: '',
+    client: '',
+    year: '',
   });
   const [showForm, setShowForm] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -48,6 +60,7 @@ function AdminProjectsContent() {
     e.preventDefault();
     
     const tagsArray = formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag);
+    const technologiesArray = formData.technologies.split(',').map(tech => tech.trim()).filter(tech => tech);
 
     if (editingProject) {
       // Обновление проекта
@@ -63,6 +76,12 @@ function AdminProjectsContent() {
             tags: tagsArray,
             image: formData.image || null,
             slug: formData.slug || null,
+            content: formData.content || null,
+            technologies: technologiesArray.length > 0 ? technologiesArray : null,
+            demo_url: formData.demo_url || null,
+            github_url: formData.github_url || null,
+            client: formData.client || null,
+            year: formData.year ? parseInt(formData.year) : null,
           }),
         });
 
@@ -90,6 +109,12 @@ function AdminProjectsContent() {
             tags: tagsArray,
             image: formData.image || null,
             slug: formData.slug || null,
+            content: formData.content || null,
+            technologies: technologiesArray.length > 0 ? technologiesArray : null,
+            demo_url: formData.demo_url || null,
+            github_url: formData.github_url || null,
+            client: formData.client || null,
+            year: formData.year ? parseInt(formData.year) : null,
           }),
         });
 
@@ -114,6 +139,12 @@ function AdminProjectsContent() {
       tags: project.tags.join(', '),
       image: project.image || '',
       slug: project.slug || '',
+      content: project.content || '',
+      technologies: project.technologies ? project.technologies.join(', ') : '',
+      demo_url: project.demo_url || '',
+      github_url: project.github_url || '',
+      client: project.client || '',
+      year: project.year ? project.year.toString() : '',
     });
     setPreviewImage(project.image || null);
     setShowForm(true);
@@ -190,6 +221,12 @@ function AdminProjectsContent() {
       tags: '',
       image: '',
       slug: '',
+      content: '',
+      technologies: '',
+      demo_url: '',
+      github_url: '',
+      client: '',
+      year: '',
     });
     setPreviewImage(null);
     setEditingProject(null);
@@ -326,6 +363,72 @@ function AdminProjectsContent() {
                   className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
                 <p className="text-xs text-purple-300 mt-1">Используется для создания URL: /projects/your-slug</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Подробное описание (HTML поддерживается)</label>
+                <textarea
+                  value={formData.content}
+                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                  rows={6}
+                  placeholder="Подробное описание проекта..."
+                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-2">Технологии (через запятую, отдельно от тегов)</label>
+                <input
+                  type="text"
+                  value={formData.technologies}
+                  onChange={(e) => setFormData({ ...formData, technologies: e.target.value })}
+                  placeholder="React, TypeScript, Node.js"
+                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">URL демо</label>
+                  <input
+                    type="url"
+                    value={formData.demo_url}
+                    onChange={(e) => setFormData({ ...formData, demo_url: e.target.value })}
+                    placeholder="https://example.com"
+                    className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">URL GitHub</label>
+                  <input
+                    type="url"
+                    value={formData.github_url}
+                    onChange={(e) => setFormData({ ...formData, github_url: e.target.value })}
+                    placeholder="https://github.com/user/repo"
+                    className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Клиент</label>
+                  <input
+                    type="text"
+                    value={formData.client}
+                    onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+                    placeholder="Название компании"
+                    className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">Год</label>
+                  <input
+                    type="number"
+                    value={formData.year}
+                    onChange={(e) => setFormData({ ...formData, year: e.target.value })}
+                    placeholder="2024"
+                    min="2000"
+                    max="2100"
+                    className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
               </div>
               <div className="flex gap-4">
                 <button

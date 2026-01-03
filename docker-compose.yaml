@@ -7,6 +7,9 @@ services:
       - "3228:3000"
     networks:
       - app-network
+    environment:
+      - JWT_SECRET=nik852!!!A
+      - ADMIN_PASSWORD=nik852!!!A
 
 networks:
   app-network:

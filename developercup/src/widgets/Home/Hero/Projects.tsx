@@ -76,7 +76,7 @@ export default function Projects() {
         </motion.div>
 
         {/* Карточки */}
-        <div className="space-y-6">
+        <div className="flex flex-col gap-y-6">
           {projects.map((p, i) => {
             const projectUrl = p.slug ? `/projects/${p.slug}` : `/projects#project-${p.id}`;
             

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { motion } from "framer-motion";
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 interface Project {
   id: number;
@@ -9,6 +10,7 @@ interface Project {
   description: string;
   tags: string[];
   image: string | null;
+  slug: string | null;
 }
 
 export default function Projects() {
@@ -138,13 +140,15 @@ export default function Projects() {
                   ))}
                 </div>
                 
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  whileHover={{ backgroundColor: "#7e22ce" }}
-                  className="w-full cursor-pointer bg-purple-800 hover:bg-purple-700 text-white py-2 px-4 rounded-lg font-medium transition-colors"
-                >
-                  Подробнее
-                </motion.button>
+                <Link href={project.slug ? `/projects/${project.slug}` : `/projects#project-${project.id}`}>
+                  <motion.button
+                    whileTap={{ scale: 0.95 }}
+                    whileHover={{ backgroundColor: "#7e22ce" }}
+                    className="w-full cursor-pointer bg-purple-800 hover:bg-purple-700 text-white py-2 px-4 rounded-lg font-medium transition-colors"
+                  >
+                    Подробнее
+                  </motion.button>
+                </Link>
               </div>
             </motion.div>
           ))}
