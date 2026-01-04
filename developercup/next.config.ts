@@ -23,6 +23,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Перенаправляем запросы к /uploads/ на API route для обслуживания файлов
+  async rewrites() {
+    return [
+      {
+        source: '/uploads/:path*',
+        destination: '/api/uploads/:path*',
+      },
+    ];
+  },
 };
 
 export default nextConfig;
