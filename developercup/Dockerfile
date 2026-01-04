@@ -13,16 +13,17 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile --production
-
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/node_modules ./node_modules
+# В standalone режиме Next.js создает минимальную структуру в .next/standalone
+# Копируем standalone структуру
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 
-# Создаем папку uploads, если её нет (она будет перезаписана volume, но это гарантирует её существование)
-RUN mkdir -p /app/public/uploads
+# Создаем папки для данных и загрузок (они будут перезаписаны volumes, но это гарантирует их существование)
+RUN mkdir -p /app/public/uploads && \
+    mkdir -p /app/data
 
 EXPOSE 3000
 
-CMD ["yarn", "run", "start"]
+# В standalone режиме запускаем сервер напрямую
+CMD ["node", "server.js"]

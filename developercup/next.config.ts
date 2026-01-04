@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   },
   output: "standalone",
   images: {
+    unoptimized: true, // Отключаем оптимизацию для совместимости с standalone режимом и локальными файлами
     remotePatterns: [
       {
         protocol: 'https',

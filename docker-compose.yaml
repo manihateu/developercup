@@ -12,6 +12,7 @@ services:
       - ADMIN_PASSWORD=nik852!!!A
     volumes:
       - ./developercup/public/uploads:/app/public/uploads
+      - ./developercup/data:/app/data
 
 networks:
   app-network:
