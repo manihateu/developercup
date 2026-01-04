@@ -10,6 +10,8 @@ services:
     environment:
       - JWT_SECRET=nik852!!!A
       - ADMIN_PASSWORD=nik852!!!A
+    volumes:
+      - ./developercup/public/uploads:/app/public/uploads
 
 networks:
   app-network:
