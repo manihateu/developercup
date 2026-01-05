@@ -4,7 +4,7 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head title="DeveloperCup" >
-        <meta
+<title>DeveloperCup — Разработка сложных веб-приложений и ПО на заказ</title>        <meta
           name="description"
           content="Студия DeveloperCup. Разрабатываем программное обеспечение, веб-приложения и MVP для стартапов и бизнеса. Фиксируем сроки и бюджет. Технический партнер для роста."
         />
