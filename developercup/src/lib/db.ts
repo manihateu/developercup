@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
+import { slugify } from './slug';
 
 const dbPath = path.join(process.cwd(), 'data', 'database.db');
 
@@ -88,8 +89,104 @@ export function initDatabase() {
   `);
 }
 
+type ProjectSeed = {
+  id?: number;
+  title: string;
+  description: string;
+  tags?: string[];
+  image?: string | null;
+  slug?: string | null;
+  content?: string | null;
+  technologies?: string[] | null;
+  demo_url?: string | null;
+  github_url?: string | null;
+  client?: string | null;
+  year?: number | null;
+};
+
+type ReviewSeed = {
+  name: string;
+  role: string;
+  content: string;
+  rating?: number;
+  avatar?: string | null;
+};
+
+type TrustedBySeed = {
+  name: string;
+  logo: string;
+  order?: number;
+};
+
+function readSeed<T>(fileName: string): T[] {
+  try {
+    const filePath = path.join(process.cwd(), 'data', fileName);
+    return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T[];
+  } catch (error) {
+    console.warn('Seed file is not available:', fileName, error);
+    return [];
+  }
+}
+
+// Заполняем пустую базу контентом из JSON, чтобы сайт не открывался пустым.
+function seedDatabase() {
+  const projectCount = db.prepare('SELECT COUNT(*) AS count FROM projects').get() as { count: number };
+  if (projectCount.count === 0) {
+    const projects = readSeed<ProjectSeed>('projects.json');
+    const insert = db.prepare(
+      'INSERT INTO projects (title, description, tags, image, slug, content, technologies, demo_url, github_url, client, year) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    const insertProjects = db.transaction((rows: ProjectSeed[]) => {
+      rows.forEach((project, index) => {
+        const slug = project.slug || slugify(project.title) || `project-${project.id ?? index + 1}`;
+        insert.run(
+          project.title,
+          project.description,
+          JSON.stringify(project.tags ?? []),
+          project.image ?? null,
+          slug,
+          project.content ?? null,
+          project.technologies ? JSON.stringify(project.technologies) : null,
+          project.demo_url ?? null,
+          project.github_url ?? null,
+          project.client ?? null,
+          project.year ?? null
+        );
+      });
+    });
+    insertProjects(projects);
+  }
+
+  const reviewCount = db.prepare('SELECT COUNT(*) AS count FROM reviews').get() as { count: number };
+  if (reviewCount.count === 0) {
+    const reviews = readSeed<ReviewSeed>('reviews.json');
+    const insert = db.prepare(
+      'INSERT INTO reviews (name, role, content, rating, avatar) VALUES (?, ?, ?, ?, ?)'
+    );
+    const insertReviews = db.transaction((rows: ReviewSeed[]) => {
+      rows.forEach((review) => {
+        insert.run(review.name, review.role, review.content, review.rating ?? 5, review.avatar ?? null);
+      });
+    });
+    insertReviews(reviews);
+  }
+
+  const trustedCount = db.prepare('SELECT COUNT(*) AS count FROM trusted_by').get() as { count: number };
+  if (trustedCount.count === 0) {
+    const logos = readSeed<TrustedBySeed>('trusted-by.json');
+    const insert = db.prepare('INSERT INTO trusted_by (name, logo, "order") VALUES (?, ?, ?)');
+    const insertLogos = db.transaction((rows: TrustedBySeed[]) => {
+      rows.forEach((logo, index) => {
+        insert.run(logo.name, logo.logo, logo.order ?? index + 1);
+      });
+    });
+    insertLogos(logos);
+  }
+}
+
 // Инициализируем БД при первом импорте
 initDatabase();
+seedDatabase();
 
 export default db;
 

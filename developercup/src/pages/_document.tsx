@@ -1,28 +1,33 @@
 import { Html, Head, Main, NextScript } from "next/document";
 
+const themeScript = `(function(){try{var t=localStorage.getItem("dc-theme");if(t!=="dark"){t="light";}var r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme="light";}})();`;
+
 export default function Document() {
   return (
-    <Html lang="en">
-      <Head title="DeveloperCup" >
-<title>DeveloperCup — Разработка сложных веб-приложений и ПО на заказ</title>        <meta
+    <Html lang="ru" data-theme="light" data-type="service">
+      <Head>
+        <title>DeveloperCup — веб-студия полного цикла</title>
+        <meta
           name="description"
-          content="Студия DeveloperCup. Разрабатываем программное обеспечение, веб-приложения и MVP для стартапов и бизнеса. Фиксируем сроки и бюджет. Технический партнер для роста."
+          content="Веб-студия DeveloperCup: сайты, мобильные приложения, дизайн и инфраструктура. Проектируем, разрабатываем и запускаем."
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-        {/* 3. Канонический URL - защита от дублей для SEO */}
+        <meta name="page-type" content="service" />
+        <meta name="site-kind" content="other" />
+        <meta name="theme-color" content="#f6f4ef" />
         <link rel="canonical" href="https://developercup.tech/" />
-
-        {/* 4. Open Graph для соцсетей и мессенджеров (ВИРУСНЫЙ МАРКЕТИНГ) */}
-        <meta property="og:title" content="DeveloperCup — Технический партнер для вашего бизнеса" />
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="ru_RU" />
+        <meta property="og:site_name" content="DeveloperCup" />
+        <meta property="og:title" content="DeveloperCup — веб-студия полного цикла" />
         <meta
           property="og:description"
-          content="Превращаем вашу бизнес-идею в работающее и масштабируемое ПО. От концепции до запуска."
+          content="Сайты, мобильные приложения, дизайн и инфраструктура. Работаем от первой схемы до запуска."
         />
-        <meta property="og:url" content="https://developercup.ru" />
-        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://developercup.tech/" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </Head>
-      <body className="antialiased">
+      <body>
         <Main />
         <NextScript />
       </body>

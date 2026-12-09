@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import db from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
+import { slugify } from '@/lib/slug';
 
 interface Project {
   id: number;
@@ -60,13 +61,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       }
 
       // Генерируем slug из title, если не указан
-      let projectSlug = slug;
-      if (!projectSlug && title) {
-        projectSlug = title
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-+|-+$/g, '');
-      }
+      const projectSlug = slug || slugify(title);
 
       db.prepare(
         'UPDATE projects SET title = ?, description = ?, tags = ?, image = ?, slug = ?, content = ?, technologies = ?, demo_url = ?, github_url = ?, client = ?, year = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'

@@ -1,7 +1,15 @@
-import { Montserrat } from "next/font/google";
+import { Manrope, JetBrains_Mono } from "next/font/google";
 
-export const montserrat = Montserrat({
+export const manrope = Manrope({
   subsets: ["cyrillic", "latin"],
-  style: ["italic", "normal"],
-  weight: ["400", "500", "600", "700", "800", "900", "100", "200", "300"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+export const mono = JetBrains_Mono({
+  subsets: ["cyrillic", "latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+  display: "swap",
 });

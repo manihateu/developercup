@@ -1,96 +1,98 @@
-import * as React from 'react';
-import { motion } from "framer-motion";
-import { useState } from 'react';
-import { useRouter } from 'next/router';
+import { useState, type FormEvent } from "react";
+import Head from "next/head";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Brand } from "@/components/site/Brand";
+import { ThemeToggle } from "@/components/site/ThemeToggle";
 
 export default function AdminLogin() {
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
     setLoading(true);
-
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-
-      const data = await response.json();
-
       if (response.ok) {
-        // Перенаправляем на админ-панель проектов
-        router.push('/admin/projects');
-      } else {
-        setError(data.error || 'Ошибка при входе');
+        router.replace("/admin");
+        return;
       }
-    } catch (error) {
-      console.error('Ошибка:', error);
-      setError('Ошибка при подключении к серверу');
+      const data = await response.json().catch(() => null);
+      setError(data?.error || "Неверный пароль");
+    } catch {
+      setError("Ошибка подключения к серверу");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="relative bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#581c87] text-white min-h-screen flex items-center justify-center py-12 px-4"
-    >
-      <motion.div
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="bg-[#1e1b4b]/70 backdrop-blur-sm rounded-2xl border border-purple-900/30 p-8 w-full max-w-md"
-      >
-        <h1 className="text-3xl font-bold mb-6 text-center bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-300">
-          Вход в админ-панель
-        </h1>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              Пароль
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-              placeholder="Введите пароль"
-            />
+    <>
+      <Head>
+        <title>Вход в панель — DeveloperCup</title>
+        <meta name="robots" content="noindex" />
+      </Head>
+      <div className="login">
+        <aside className="login__aside">
+          <Brand href="/" />
+          <div className="login__aside-copy">
+            <span className="kicker">Панель студии</span>
+            <h2>Проекты, отзывы и клиенты в одном месте</h2>
+            <p>
+              Здесь обновляется контент сайта: карточки работ, отзывы и логотипы
+              компаний. Изменения появляются на сайте сразу после сохранения.
+            </p>
           </div>
+          <span className="login__aside-foot">DeveloperCup · web studio</span>
+        </aside>
 
-          {error && (
-            <div className="bg-red-900/50 border border-red-700 text-red-200 px-4 py-3 rounded-lg text-sm">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-purple-800 disabled:cursor-not-allowed text-white py-3 px-6 rounded-lg font-medium transition-colors"
-          >
-            {loading ? 'Вход...' : 'Войти'}
-          </button>
-        </form>
-
-        <p className="text-sm text-purple-300 mt-6 text-center">
-          По умолчанию пароль: <code className="bg-purple-900/50 px-2 py-1 rounded">admin123</code>
-          <br />
-          <span className="text-xs text-purple-400">Измените его через переменную окружения ADMIN_PASSWORD</span>
-        </p>
-      </motion.div>
-    </motion.div>
+        <div className="login__panel">
+          <div className="login__toggle">
+            <ThemeToggle />
+          </div>
+          <div className="login__form">
+            <span className="kicker">Вход</span>
+            <h1>Панель управления</h1>
+            <p className="login__lead">Введите пароль администратора.</p>
+            <form onSubmit={onSubmit}>
+              <div className="field">
+                <label htmlFor="admin-password">Пароль</label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                  autoFocus
+                />
+              </div>
+              {error && (
+                <div className="login__error" role="alert">
+                  {error}
+                </div>
+              )}
+              <button type="submit" className="btn btn--primary" disabled={loading} style={{ width: "100%" }}>
+                {loading ? "Проверяем" : "Войти"}
+                {!loading && <ArrowRight size={16} aria-hidden="true" />}
+              </button>
+            </form>
+            <Link href="/" className="login__back">
+              <ArrowLeft aria-hidden="true" />
+              Вернуться на сайт
+            </Link>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }
-

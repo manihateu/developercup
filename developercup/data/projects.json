@@ -1,24 +1,81 @@
 [
   {
     "id": 1,
-    "title": "Лендинг",
-    "description": "Лендинг для компании по защите бренда",
-    "tags": ["Next.js", "Three.js", "Strapi", "Framer motion", "Tailwind"],
-    "image": null
+    "title": "RimSol",
+    "description": "Лендинг для компании по защите бренда.",
+    "tags": [
+      "Next.js",
+      "Three.js",
+      "Strapi",
+      "Framer Motion",
+      "Tailwind"
+    ],
+    "image": "/projects/rimsol.png",
+    "slug": "rimsol",
+    "content": "RimSol помогает защищать бренды. Для компании собрали лендинг, который коротко объясняет услугу и ведёт к заявке.\nСтруктуру и тексты собрали в Strapi, интерфейс — на Next.js и Tailwind. Анимации и интерактивные блоки сделали на Framer Motion и Three.js.",
+    "technologies": [
+      "Next.js",
+      "Three.js",
+      "Strapi",
+      "Framer Motion",
+      "Tailwind"
+    ],
+    "client": "RimSol"
   },
   {
     "id": 2,
-    "title": "Веб-приложение",
-    "description": "Приложение, соединяющее в себе несколько соц. сетей, для удобного общения с лидами.",
-    "tags": ["React", "Effector", "Typewind", "React aria", "Centryfuge"],
-    "image": null
+    "title": "ConCordia",
+    "description": "Веб-приложение для общения с лидами из нескольких соцсетей.",
+    "tags": [
+      "React",
+      "Effector",
+      "Tailwind",
+      "React Aria",
+      "Centrifuge"
+    ],
+    "image": null,
+    "slug": "concordia",
+    "content": "ConCordia объединяет сообщения из нескольких соцсетей в одном окне, чтобы команда быстрее отвечала лидам.\nФронтенд написали на React, состояние организовали на Effector. За доступность отвечает React Aria, за обновления в реальном времени — Centrifuge.",
+    "technologies": [
+      "React",
+      "Effector",
+      "Tailwind",
+      "React Aria",
+      "Centrifuge"
+    ],
+    "client": "ConCordia"
   },
   {
     "id": 3,
-    "title": "Мобильное приложение",
-    "description": "Приложение по поиску времменой работы и подработки",
-    "tags": ["React Native", "NativeWind", "Reanimated", "MMKV", "Yandex Maps", "Nest.js", "Postgres", "JWT", "Redis", "Docker"],
-    "image": null
+    "title": "WorkWave",
+    "description": "Мобильное приложение для поиска временной работы и подработки.",
+    "tags": [
+      "React Native",
+      "NativeWind",
+      "Reanimated",
+      "MMKV",
+      "Yandex Maps",
+      "NestJS",
+      "Postgres",
+      "JWT",
+      "Redis",
+      "Docker"
+    ],
+    "image": null,
+    "slug": "workwave",
+    "content": "WorkWave помогает искать временную работу и подработки.\nКлиентскую часть собрали на React Native, карты подключили через Yandex Maps. Бэкенд — NestJS и PostgreSQL, авторизация на JWT, кэш в Redis, запуск в Docker.",
+    "technologies": [
+      "React Native",
+      "NativeWind",
+      "Reanimated",
+      "MMKV",
+      "Yandex Maps",
+      "NestJS",
+      "Postgres",
+      "JWT",
+      "Redis",
+      "Docker"
+    ],
+    "client": "WorkWave"
   }
 ]
-

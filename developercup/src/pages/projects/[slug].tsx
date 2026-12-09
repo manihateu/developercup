@@ -1,235 +1,151 @@
-import * as React from 'react';
-import { motion } from "framer-motion";
-import Image from 'next/image';
-import { useRouter } from 'next/router';
-import { useState, useEffect } from 'react';
-import { ArrowLeft, ExternalLink, Github, Calendar, User, Code } from 'lucide-react';
-import Link from 'next/link';
+import type { GetServerSideProps } from "next";
+import Head from "next/head";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
+import { getProjectBySlug, type Project } from "@/lib/content";
 
-interface Project {
-  id: number;
-  title: string;
-  description: string;
-  tags: string[];
-  image: string | null;
-  slug: string | null;
-  content: string | null;
-  technologies: string[] | null;
-  demo_url: string | null;
-  github_url: string | null;
-  client: string | null;
-  year: number | null;
-}
+type ProjectProps = { project: Project };
 
-export default function ProjectPage() {
-  const router = useRouter();
-  const { slug } = router.query;
-  const [project, setProject] = useState<Project | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export default function ProjectPage({ project }: ProjectProps) {
+  const links = [
+    project.demo_url ? { href: project.demo_url, label: "Открыть демо" } : null,
+    project.github_url ? { href: project.github_url, label: "Код на GitHub" } : null,
+  ].filter(Boolean) as { href: string; label: string }[];
 
-  useEffect(() => {
-    if (slug) {
-      fetchProject();
-    }
-  }, [slug]);
-
-  const fetchProject = async () => {
-    try {
-      const response = await fetch(`/api/projects/slug/${slug}`);
-      if (response.ok) {
-        const data = await response.json();
-        setProject(data);
-      } else {
-        setError('Проект не найден');
-      }
-    } catch (error) {
-      console.error('Ошибка при загрузке проекта:', error);
-      setError('Ошибка при загрузке проекта');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="relative bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#581c87] text-white min-h-screen flex items-center justify-center"
-      >
-        <div className="text-2xl">Загрузка проекта...</div>
-      </motion.div>
-    );
-  }
-
-  if (error || !project) {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="relative bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#581c87] text-white min-h-screen flex items-center justify-center"
-      >
-        <div className="text-center">
-          <h1 className="text-4xl font-bold mb-4">Проект не найден</h1>
-          <p className="text-purple-200 mb-6">{error || 'Проект с таким адресом не существует'}</p>
-          <Link href="/projects">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-            >
-              Вернуться к проектам
-            </motion.button>
-          </Link>
-        </div>
-      </motion.div>
-    );
-  }
+  const details = [
+    project.client ? { label: "Клиент", value: project.client } : null,
+    project.year ? { label: "Год", value: String(project.year) } : null,
+  ].filter(Boolean) as { label: string; value: string }[];
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="relative bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#581c87] text-white min-h-screen"
-    >
-      {/* Кнопка назад */}
+    <>
+      <Head>
+        <title>{project.title} — DeveloperCup</title>
+        <meta name="description" content={project.description} />
+      </Head>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        {/* Заголовок */}
-        <motion.div
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          className="mb-12"
-        >
-          <h1 className="text-5xl md:text-6xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-300">
-            {project.title}
-          </h1>
-          <p className="text-xl text-purple-200 mb-6">{project.description}</p>
-
-          {/* Мета-информация */}
-          <div className="flex flex-wrap gap-6 mb-6">
-            {project.year && (
-              <div className="flex items-center gap-2 text-purple-300">
-                <Calendar className="w-5 h-5" />
-                <span>{project.year}</span>
-              </div>
-            )}
-            {project.client && (
-              <div className="flex items-center gap-2 text-purple-300">
-                <User className="w-5 h-5" />
-                <span>{project.client}</span>
-              </div>
-            )}
+      <section className="case-head">
+        <div className="wrap">
+          <div className="breadcrumbs">
+            <Link href="/projects">Проекты</Link>
+            <ChevronRight aria-hidden="true" />
+            <span>{project.title}</span>
           </div>
-
-          {/* Теги */}
-          <div className="flex flex-wrap gap-2 mb-8">
-            {project.tags.map((tag, index) => (
-              <motion.span
-                key={index}
-                initial={{ scale: 0.9, opacity: 0.7 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: index * 0.1 }}
-                className="text-sm bg-purple-900/50 text-purple-200 px-4 py-2 rounded-full"
-              >
+          <h1>{project.title}</h1>
+          <p className="case-head__lead">{project.description}</p>
+          <div className="chip-row case-tags">
+            {project.tags.map((tag) => (
+              <span className="chip chip--accent" key={tag}>
                 {tag}
-              </motion.span>
+              </span>
             ))}
           </div>
-
-          {/* Ссылки */}
-          {(project.demo_url || project.github_url) && (
-            <div className="flex gap-4 mb-8">
-              {project.demo_url && (
-                <motion.a
-                  href={project.demo_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-                >
-                  <ExternalLink className="w-5 h-5" />
-                  Демо
-                </motion.a>
-              )}
-              {project.github_url && (
-                <motion.a
-                  href={project.github_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex items-center gap-2 bg-gray-700 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-                >
-                  <Github className="w-5 h-5" />
-                  GitHub
-                </motion.a>
-              )}
-            </div>
-          )}
-        </motion.div>
-
-        {/* Изображение */}
-        {project.image && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mb-12 rounded-2xl overflow-hidden"
-          >
-            <div className="relative w-full h-96 md:h-[500px]">
-              <Image
-                src={project.image}
-                alt={project.title}
-                fill
-                className="object-cover"
-                priority
-              />
-            </div>
-          </motion.div>
-        )}
-
-        {/* Контент */}
-        <div className="">
-          {/* Основной контент */}
-          <div className="">
-            {project.content ? (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="bg-[#1e1b4b]/70 backdrop-blur-sm rounded-2xl border border-purple-900/30 p-8 mb-8"
-              >
-                <h2 className="text-3xl font-bold mb-6">О проекте</h2>
-                <div 
-                  className="prose prose-invert prose-purple max-w-none text-purple-100"
-                  dangerouslySetInnerHTML={{ __html: project.content.replace(/\n/g, '<br />') }}
-                />
-              </motion.div>
-            ) : (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="bg-[#1e1b4b]/70 backdrop-blur-sm rounded-2xl border border-purple-900/30 p-8 mb-8"
-              >
-                <h2 className="text-3xl font-bold mb-6">О проекте</h2>
-                <p className="text-purple-200 text-lg leading-relaxed">
-                  {project.description}
-                </p>
-                <p className="text-purple-300 mt-4">
-                  Подробная информация о проекте будет добавлена позже.
-                </p>
-              </motion.div>
-            )}
-          </div>
-
-          
         </div>
-      </div>
-    </motion.div>
+      </section>
+
+      <section className="page-section">
+        <div className="wrap">
+          <div className="case-grid">
+            <div>
+              {project.image && (
+                <div className="case-visual">
+                  <Image
+                    src={project.image}
+                    alt={"Проект " + project.title}
+                    width={1200}
+                    height={760}
+                  />
+                </div>
+              )}
+              {project.content ? (
+                <div
+                  className="prose"
+                  dangerouslySetInnerHTML={{
+                    __html: project.content.replace(/\n/g, "<br />"),
+                  }}
+                />
+              ) : (
+                <div className="prose">
+                  <p>
+                    Проект сделан студией DeveloperCup. Подробности задачи и решения
+                    можно обсудить напрямую — напишите нам.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <aside className="case-side">
+              {(project.technologies?.length || project.tags.length) && (
+                <div className="case-side__block">
+                  <h3>Технологии</h3>
+                  <div className="chip-row">
+                    {(project.technologies ?? project.tags).map((tag) => (
+                      <span className="chip" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {details.length > 0 && (
+                <div className="case-side__block">
+                  <h3>Детали</h3>
+                  {details.map((item) => (
+                    <div className="case-meta" key={item.label}>
+                      <span>{item.label}</span>
+                      <b>{item.value}</b>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {links.length > 0 && (
+                <div className="case-side__block">
+                  <h3>Ссылки</h3>
+                  <div className="case-links">
+                    {links.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {link.label}
+                        <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="case-side__block">
+                <h3>Нужен похожий проект</h3>
+                <Link href="/#contact" className="btn btn--primary btn--small case-cta">
+                  Обсудить задачу
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/projects"
+                  className="text-link case-back"
+                >
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  Все проекты
+                </Link>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 
+export const getServerSideProps: GetServerSideProps<ProjectProps> = async (context) => {
+  const slug = context.params?.slug;
+  if (typeof slug !== "string") return { notFound: true };
+  const project = getProjectBySlug(slug);
+  if (!project) return { notFound: true };
+  return { props: { project } };
+};

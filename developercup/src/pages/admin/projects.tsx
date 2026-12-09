@@ -1,10 +1,16 @@
-import * as React from 'react';
-import { motion } from "framer-motion";
-import { useState, useEffect } from 'react';
-import AdminGuard from '@/components/AdminGuard';
-import AdminLayout from '@/components/AdminLayout';
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  ArrowUpRight,
+  Pencil,
+  Plus,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
+import { AdminGuard } from "@/components/admin/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 
-interface Project {
+type Project = {
   id: number;
   title: string;
   description: string;
@@ -17,506 +23,433 @@ interface Project {
   github_url: string | null;
   client: string | null;
   year: number | null;
+};
+
+type FormState = {
+  title: string;
+  description: string;
+  tags: string;
+  image: string;
+  slug: string;
+  content: string;
+  technologies: string;
+  demo_url: string;
+  github_url: string;
+  client: string;
+  year: string;
+};
+
+const EMPTY: FormState = {
+  title: "",
+  description: "",
+  tags: "",
+  image: "",
+  slug: "",
+  content: "",
+  technologies: "",
+  demo_url: "",
+  github_url: "",
+  client: "",
+  year: "",
+};
+
+function splitList(value: string) {
+  return value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
-function AdminProjectsContent() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [editingProject, setEditingProject] = useState<Project | null>(null);
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    tags: '',
-    image: '',
-    slug: '',
-    content: '',
-    technologies: '',
-    demo_url: '',
-    github_url: '',
-    client: '',
-    year: '',
-  });
-  const [showForm, setShowForm] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchProjects();
-  }, []);
-
-  const fetchProjects = async () => {
-    try {
-      const response = await fetch('/api/projects');
-      const data = await response.json();
-      setProjects(data);
-    } catch (error) {
-      console.error('Ошибка при загрузке проектов:', error);
-    } finally {
-      setLoading(false);
-    }
+function toForm(project: Project): FormState {
+  return {
+    title: project.title,
+    description: project.description,
+    tags: project.tags.join(", "),
+    image: project.image ?? "",
+    slug: project.slug ?? "",
+    content: project.content ?? "",
+    technologies: (project.technologies ?? []).join(", "),
+    demo_url: project.demo_url ?? "",
+    github_url: project.github_url ?? "",
+    client: project.client ?? "",
+    year: project.year ? String(project.year) : "",
   };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    const tagsArray = formData.tags.split(',').map(tag => tag.trim()).filter(tag => tag);
-    const technologiesArray = formData.technologies.split(',').map(tech => tech.trim()).filter(tech => tech);
-
-    if (editingProject) {
-      // Обновление проекта
-      try {
-        const response = await fetch(`/api/projects/${editingProject.id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            title: formData.title,
-            description: formData.description,
-            tags: tagsArray,
-            image: formData.image || null,
-            slug: formData.slug || null,
-            content: formData.content || null,
-            technologies: technologiesArray.length > 0 ? technologiesArray : null,
-            demo_url: formData.demo_url || null,
-            github_url: formData.github_url || null,
-            client: formData.client || null,
-            year: formData.year ? parseInt(formData.year) : null,
-          }),
-        });
-
-        if (response.ok) {
-          fetchProjects();
-          resetForm();
-        } else {
-          alert('Ошибка при обновлении проекта');
-        }
-      } catch (error) {
-        console.error('Ошибка:', error);
-        alert('Ошибка при обновлении проекта');
-      }
-    } else {
-      // Создание нового проекта
-      try {
-        const response = await fetch('/api/projects', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            title: formData.title,
-            description: formData.description,
-            tags: tagsArray,
-            image: formData.image || null,
-            slug: formData.slug || null,
-            content: formData.content || null,
-            technologies: technologiesArray.length > 0 ? technologiesArray : null,
-            demo_url: formData.demo_url || null,
-            github_url: formData.github_url || null,
-            client: formData.client || null,
-            year: formData.year ? parseInt(formData.year) : null,
-          }),
-        });
-
-        if (response.ok) {
-          fetchProjects();
-          resetForm();
-        } else {
-          alert('Ошибка при создании проекта');
-        }
-      } catch (error) {
-        console.error('Ошибка:', error);
-        alert('Ошибка при создании проекта');
-      }
-    }
-  };
-
-  const handleEdit = (project: Project) => {
-    setEditingProject(project);
-    setFormData({
-      title: project.title,
-      description: project.description,
-      tags: project.tags.join(', '),
-      image: project.image || '',
-      slug: project.slug || '',
-      content: project.content || '',
-      technologies: project.technologies ? project.technologies.join(', ') : '',
-      demo_url: project.demo_url || '',
-      github_url: project.github_url || '',
-      client: project.client || '',
-      year: project.year ? project.year.toString() : '',
-    });
-    setPreviewImage(project.image || null);
-    setShowForm(true);
-  };
-
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Проверяем тип файла
-    if (!file.type.startsWith('image/')) {
-      alert('Пожалуйста, выберите изображение');
-      return;
-    }
-
-    // Проверяем размер (10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      alert('Файл слишком большой. Максимальный размер: 10MB');
-      return;
-    }
-
-    setUploading(true);
-
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setFormData(prev => ({ ...prev, image: data.path }));
-        setPreviewImage(data.path);
-      } else {
-        alert(data.error || 'Ошибка при загрузке файла');
-      }
-    } catch (error) {
-      console.error('Ошибка при загрузке файла:', error);
-      alert('Ошибка при загрузке файла');
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!confirm('Вы уверены, что хотите удалить этот проект?')) {
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/projects/${id}`, {
-        method: 'DELETE',
-      });
-
-      if (response.ok) {
-        fetchProjects();
-      } else {
-        alert('Ошибка при удалении проекта');
-      }
-    } catch (error) {
-      console.error('Ошибка:', error);
-      alert('Ошибка при удалении проекта');
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      title: '',
-      description: '',
-      tags: '',
-      image: '',
-      slug: '',
-      content: '',
-      technologies: '',
-      demo_url: '',
-      github_url: '',
-      client: '',
-      year: '',
-    });
-    setPreviewImage(null);
-    setEditingProject(null);
-    setShowForm(false);
-  };
-
-  if (loading) {
-    return (
-      <AdminLayout title="Проекты">
-        <div className="flex items-center justify-center h-64">
-          <div className="text-2xl">Загрузка...</div>
-        </div>
-      </AdminLayout>
-    );
-  }
-
-  return (
-    <AdminLayout title="Проекты">
-      <div className="mb-6">
-        <button
-          onClick={() => {
-            resetForm();
-            setShowForm(true);
-          }}
-          className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-        >
-          + Добавить проект
-        </button>
-      </div>
-
-      {showForm && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-[#1e1b4b]/70 backdrop-blur-sm rounded-2xl border border-purple-900/30 p-6 mb-8"
-        >
-            <h2 className="text-2xl font-semibold mb-4">
-              {editingProject ? 'Редактировать проект' : 'Новый проект'}
-            </h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Название</label>
-                <input
-                  type="text"
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  required
-                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Описание</label>
-                <textarea
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  required
-                  rows={4}
-                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Теги (через запятую)</label>
-                <input
-                  type="text"
-                  value={formData.tags}
-                  onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-                  placeholder="Next.js, React, TypeScript"
-                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Изображение</label>
-                <div className="space-y-3">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileUpload}
-                    disabled={uploading}
-                    className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700 file:cursor-pointer disabled:opacity-50"
-                  />
-                  {uploading && (
-                    <p className="text-sm text-purple-300">Загрузка...</p>
-                  )}
-                  {previewImage && (
-                    <div className="mt-3">
-                      <p className="text-sm text-purple-300 mb-2">Предпросмотр:</p>
-                      <div className="relative w-full h-48 bg-[#312e81]/30 rounded-lg overflow-hidden">
-                        <img
-                          src={previewImage}
-                          alt="Preview"
-                          className="w-full h-full object-contain"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                          }}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPreviewImage(null);
-                            setFormData(prev => ({ ...prev, image: '' }));
-                          }}
-                          className="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm"
-                        >
-                          Удалить
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                  {formData.image && !previewImage && (
-                    <div className="mt-3">
-                      <p className="text-sm text-purple-300 mb-2">Текущее изображение:</p>
-                      <div className="relative w-full h-48 bg-[#312e81]/30 rounded-lg overflow-hidden">
-                        <img
-                          src={formData.image}
-                          alt="Current"
-                          className="w-full h-full object-contain"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                          }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <p className="text-xs text-purple-400 mt-2">Максимальный размер: 10MB. Поддерживаемые форматы: JPG, PNG, GIF, WebP, SVG</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">URL путь (slug)</label>
-                <input
-                  type="text"
-                  value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  placeholder="my-project (автоматически из названия, если не указан)"
-                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-                <p className="text-xs text-purple-300 mt-1">Используется для создания URL: /projects/your-slug</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Подробное описание (HTML поддерживается)</label>
-                <textarea
-                  value={formData.content}
-                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  rows={6}
-                  placeholder="Подробное описание проекта..."
-                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Технологии (через запятую, отдельно от тегов)</label>
-                <input
-                  type="text"
-                  value={formData.technologies}
-                  onChange={(e) => setFormData({ ...formData, technologies: e.target.value })}
-                  placeholder="React, TypeScript, Node.js"
-                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">URL демо</label>
-                  <input
-                    type="url"
-                    value={formData.demo_url}
-                    onChange={(e) => setFormData({ ...formData, demo_url: e.target.value })}
-                    placeholder="https://example.com"
-                    className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">URL GitHub</label>
-                  <input
-                    type="url"
-                    value={formData.github_url}
-                    onChange={(e) => setFormData({ ...formData, github_url: e.target.value })}
-                    placeholder="https://github.com/user/repo"
-                    className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Клиент</label>
-                  <input
-                    type="text"
-                    value={formData.client}
-                    onChange={(e) => setFormData({ ...formData, client: e.target.value })}
-                    placeholder="Название компании"
-                    className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Год</label>
-                  <input
-                    type="number"
-                    value={formData.year}
-                    onChange={(e) => setFormData({ ...formData, year: e.target.value })}
-                    placeholder="2024"
-                    min="2000"
-                    max="2100"
-                    className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  />
-                </div>
-              </div>
-              <div className="flex gap-4">
-                <button
-                  type="submit"
-                  className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
-                >
-                  {editingProject ? 'Сохранить' : 'Создать'}
-                </button>
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
-                >
-                  Отмена
-                </button>
-              </div>
-            </form>
-        </motion.div>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-[#1e1b4b]/70 backdrop-blur-sm rounded-2xl border border-purple-900/30 p-6"
-            >
-              <div className="mb-4">
-                {project.image ? (
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-48 object-cover rounded-xl mb-4"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                    }}
-                  />
-                ) : (
-                  <div className="w-full h-48 bg-gradient-to-br from-purple-900/50 to-pink-800/50 rounded-xl mb-4 flex items-center justify-center">
-                    <div className="text-5xl">📊</div>
-                  </div>
-                )}
-                <h3 className="text-xl font-semibold mb-2">{project.title}</h3>
-                <p className="text-purple-100 text-sm mb-4">{project.description}</p>
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {project.tags.map((tag, index) => (
-                    <span
-                      key={index}
-                      className="text-xs bg-purple-900/50 text-purple-200 px-2 py-1 rounded-full"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleEdit(project)}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg font-medium transition-colors"
-                >
-                  Редактировать
-                </button>
-                <button
-                  onClick={() => handleDelete(project.id)}
-                  className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium transition-colors"
-                >
-                  Удалить
-                </button>
-              </div>
-            </motion.div>
-          ))}
-      </div>
-
-      {projects.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-purple-200 text-lg">Проектов пока нет. Добавьте первый проект!</p>
-        </div>
-      )}
-    </AdminLayout>
-  );
 }
 
 export default function AdminProjects() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState<FormState>(EMPTY);
+  const [editing, setEditing] = useState<Project | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function load() {
+    setLoading(true);
+    try {
+      const response = await fetch("/api/projects");
+      const data = await response.json();
+      setProjects(Array.isArray(data) ? data : []);
+    } catch {
+      setError("Не удалось загрузить проекты");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  function openCreate() {
+    setEditing(null);
+    setForm(EMPTY);
+    setError("");
+    setFormOpen(true);
+  }
+
+  function openEdit(project: Project) {
+    setEditing(project);
+    setForm(toForm(project));
+    setError("");
+    setFormOpen(true);
+  }
+
+  function closeForm() {
+    setFormOpen(false);
+    setEditing(null);
+    setError("");
+  }
+
+  async function uploadImage(file: File) {
+    setUploading(true);
+    setError("");
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Ошибка загрузки");
+      setForm((current) => ({ ...current, image: data.path }));
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Ошибка загрузки");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    const payload = {
+      title: form.title.trim(),
+      description: form.description.trim(),
+      tags: splitList(form.tags),
+      image: form.image.trim() || null,
+      slug: form.slug.trim() || undefined,
+      content: form.content.trim() || null,
+      technologies: form.technologies.trim() ? splitList(form.technologies) : null,
+      demo_url: form.demo_url.trim() || null,
+      github_url: form.github_url.trim() || null,
+      client: form.client.trim() || null,
+      year: form.year.trim() ? Number(form.year) : null,
+    };
+
+    try {
+      const response = await fetch(
+        editing ? "/api/projects/" + editing.id : "/api/projects",
+        {
+          method: editing ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error || "Не удалось сохранить проект");
+      await load();
+      closeForm();
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Не удалось сохранить проект");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function remove(project: Project) {
+    if (!window.confirm("Удалить проект «" + project.title + "»?")) return;
+    try {
+      const response = await fetch("/api/projects/" + project.id, { method: "DELETE" });
+      if (!response.ok) throw new Error("Не удалось удалить проект");
+      setProjects((current) => current.filter((item) => item.id !== project.id));
+    } catch {
+      setError("Не удалось удалить проект");
+    }
+  }
+
   return (
     <AdminGuard>
-      <AdminProjectsContent />
+      <AdminLayout
+        title="Проекты"
+        description="Карточки работ на главной странице и в портфолио."
+        active="projects"
+        actions={
+          <button type="button" className="btn btn--primary btn--small" onClick={openCreate}>
+            <Plus size={15} aria-hidden="true" />
+            Новый проект
+          </button>
+        }
+      >
+        {error && !formOpen && (
+          <div className="admin-error" role="alert">
+            {error}
+          </div>
+        )}
+
+        {formOpen && (
+          <section className="admin-form-card">
+            <div className="admin-card__head">
+              <div>
+                <h2>{editing ? "Изменить проект" : "Новый проект"}</h2>
+                <p>
+                  {editing
+                    ? "Правки появятся на сайте после сохранения."
+                    : "Заполните основные поля — остальное можно добавить позже."}
+                </p>
+              </div>
+              <button type="button" className="icon-btn" onClick={closeForm} aria-label="Закрыть форму">
+                <X aria-hidden="true" />
+              </button>
+            </div>
+            <form onSubmit={onSubmit}>
+              <div className="form-grid">
+                <div className="field field--wide">
+                  <label htmlFor="project-title">Название</label>
+                  <input
+                    id="project-title"
+                    value={form.title}
+                    onChange={(event) => setForm({ ...form, title: event.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field field--wide">
+                  <label htmlFor="project-description">Короткое описание</label>
+                  <textarea
+                    id="project-description"
+                    rows={3}
+                    value={form.description}
+                    onChange={(event) => setForm({ ...form, description: event.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="project-tags">Теги</label>
+                  <input
+                    id="project-tags"
+                    placeholder="Next.js, Strapi, Дизайн"
+                    value={form.tags}
+                    onChange={(event) => setForm({ ...form, tags: event.target.value })}
+                  />
+                  <span className="field__hint">Через запятую</span>
+                </div>
+                <div className="field">
+                  <label htmlFor="project-slug">Адрес страницы</label>
+                  <input
+                    id="project-slug"
+                    placeholder="rimsol"
+                    value={form.slug}
+                    onChange={(event) => setForm({ ...form, slug: event.target.value })}
+                  />
+                  <span className="field__hint">Оставьте пустым — сгенерируется из названия</span>
+                </div>
+                <div className="field field--wide">
+                  <label htmlFor="project-content">Описание проекта</label>
+                  <textarea
+                    id="project-content"
+                    rows={6}
+                    value={form.content}
+                    onChange={(event) => setForm({ ...form, content: event.target.value })}
+                    placeholder="Задача, решение, результат. Абзацы разделяйте переводом строки."
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="project-technologies">Технологии</label>
+                  <input
+                    id="project-technologies"
+                    placeholder="React, NestJS, PostgreSQL"
+                    value={form.technologies}
+                    onChange={(event) => setForm({ ...form, technologies: event.target.value })}
+                  />
+                  <span className="field__hint">Через запятую</span>
+                </div>
+                <div className="field">
+                  <label htmlFor="project-image">Обложка</label>
+                  <div className="upload-row">
+                    <input
+                      id="project-image"
+                      value={form.image}
+                      onChange={(event) => setForm({ ...form, image: event.target.value })}
+                      placeholder="/uploads/cover.png"
+                    />
+                    <label className="btn btn--ghost btn--small upload-label">
+                      <Upload size={14} aria-hidden="true" />
+                      {uploading ? "Загрузка" : "Файл"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (file) uploadImage(file);
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {form.image && (
+                    <div className="upload-preview">
+                      <img src={form.image} alt="Обложка проекта" />
+                    </div>
+                  )}
+                </div>
+                <div className="field">
+                  <label htmlFor="project-demo">Демо</label>
+                  <input
+                    id="project-demo"
+                    type="url"
+                    placeholder="https://"
+                    value={form.demo_url}
+                    onChange={(event) => setForm({ ...form, demo_url: event.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="project-github">GitHub</label>
+                  <input
+                    id="project-github"
+                    type="url"
+                    placeholder="https://"
+                    value={form.github_url}
+                    onChange={(event) => setForm({ ...form, github_url: event.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="project-client">Клиент</label>
+                  <input
+                    id="project-client"
+                    value={form.client}
+                    onChange={(event) => setForm({ ...form, client: event.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="project-year">Год</label>
+                  <input
+                    id="project-year"
+                    type="number"
+                    min="2000"
+                    max="2100"
+                    value={form.year}
+                    onChange={(event) => setForm({ ...form, year: event.target.value })}
+                  />
+                </div>
+              </div>
+              {error && (
+                <div className="admin-error" role="alert">
+                  {error}
+                </div>
+              )}
+              <div className="admin-form-actions">
+                <button type="button" className="btn btn--ghost btn--small" onClick={closeForm}>
+                  Отмена
+                </button>
+                <button type="submit" className="btn btn--primary btn--small" disabled={saving || uploading}>
+                  {saving ? "Сохраняем" : editing ? "Сохранить" : "Создать проект"}
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
+
+        <section className="admin-card">
+          <div className="admin-card__head">
+            <div>
+              <h2>Все проекты</h2>
+              <p>{projects.length ? projects.length + " записей" : "Пока пусто"}</p>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="admin-list">
+              {[0, 1, 2].map((item) => (
+                <div className="admin-list__row" key={item}>
+                  <span className="skeleton" style={{ width: 56, height: 40 }} />
+                  <span className="skeleton" style={{ width: "50%", height: 14 }} />
+                </div>
+              ))}
+            </div>
+          ) : projects.length === 0 ? (
+            <div className="empty-state">
+              Добавьте первый проект — карточка появится на главной.
+            </div>
+          ) : (
+            <div className="admin-list">
+              {projects.map((project) => (
+                <div className="admin-list__row" key={project.id}>
+                  {project.image ? (
+                    <img src={project.image} alt="" className="admin-list__thumb admin-list__thumb--wide" />
+                  ) : (
+                    <span className="admin-list__thumb admin-list__thumb--wide admin-list__thumb--empty">
+                      {project.title.charAt(0)}
+                    </span>
+                  )}
+                  <span className="admin-list__body">
+                    <b>{project.title}</b>
+                    <span>{project.slug ? "/projects/" + project.slug : "Без слага"}</span>
+                    {project.tags.length > 0 && (
+                      <span className="admin-list__tags">
+                        {project.tags.slice(0, 3).map((tag) => (
+                          <span className="chip" key={tag}>
+                            {tag}
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                  <span className="admin-row__actions">
+                    {project.slug && (
+                      <a
+                        href={"/projects/" + project.slug}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="icon-btn"
+                        aria-label="Открыть на сайте"
+                      >
+                        <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => openEdit(project)}
+                      aria-label="Изменить"
+                    >
+                      <Pencil aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn--danger"
+                      onClick={() => remove(project)}
+                      aria-label="Удалить"
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </button>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </AdminLayout>
     </AdminGuard>
   );
 }
-

@@ -1,431 +1,324 @@
-import * as React from 'react';
-import { motion } from "framer-motion";
-import { useState, useEffect } from 'react';
-import { StarIcon } from '@heroicons/react/24/solid';
-import AdminGuard from '@/components/AdminGuard';
-import AdminLayout from '@/components/AdminLayout';
+import { useEffect, useState, type FormEvent } from "react";
+import { Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { AdminGuard } from "@/components/admin/AdminGuard";
+import { AdminLayout } from "@/components/admin/AdminLayout";
+import { Stars } from "@/components/site/Stars";
 
-interface Review {
+type Review = {
   id: number;
   name: string;
   role: string;
   content: string;
   rating: number;
   avatar: string | null;
-}
+};
 
-function AdminReviewsContent() {
+type FormState = {
+  name: string;
+  role: string;
+  content: string;
+  rating: string;
+  avatar: string;
+};
+
+const EMPTY: FormState = { name: "", role: "", content: "", rating: "5", avatar: "" };
+
+export default function AdminReviews() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingReview, setEditingReview] = useState<Review | null>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    role: '',
-    content: '',
-    rating: 5,
-    avatar: '',
-  });
-  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState<FormState>(EMPTY);
+  const [editing, setEditing] = useState<Review | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [previewAvatar, setPreviewAvatar] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetchReviews();
-  }, []);
-
-  const fetchReviews = async () => {
+  async function load() {
+    setLoading(true);
     try {
-      const response = await fetch('/api/reviews');
+      const response = await fetch("/api/reviews");
       const data = await response.json();
-      setReviews(data);
-    } catch (error) {
-      console.error('Ошибка при загрузке отзывов:', error);
+      setReviews(Array.isArray(data) ? data : []);
+    } catch {
+      setError("Не удалось загрузить отзывы");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    load();
+  }, []);
 
-    if (editingReview) {
-      // Обновление отзыва
-      try {
-        const response = await fetch(`/api/reviews/${editingReview.id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            role: formData.role,
-            content: formData.content,
-            rating: formData.rating,
-            avatar: formData.avatar || null,
-          }),
-        });
+  function openCreate() {
+    setEditing(null);
+    setForm(EMPTY);
+    setError("");
+    setFormOpen(true);
+  }
 
-        if (response.ok) {
-          fetchReviews();
-          resetForm();
-        } else {
-          alert('Ошибка при обновлении отзыва');
-        }
-      } catch (error) {
-        console.error('Ошибка:', error);
-        alert('Ошибка при обновлении отзыва');
-      }
-    } else {
-      // Создание нового отзыва
-      try {
-        const response = await fetch('/api/reviews', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            role: formData.role,
-            content: formData.content,
-            rating: formData.rating,
-            avatar: formData.avatar || null,
-          }),
-        });
-
-        if (response.ok) {
-          fetchReviews();
-          resetForm();
-        } else {
-          alert('Ошибка при создании отзыва');
-        }
-      } catch (error) {
-        console.error('Ошибка:', error);
-        alert('Ошибка при создании отзыва');
-      }
-    }
-  };
-
-  const handleEdit = (review: Review) => {
-    setEditingReview(review);
-    setFormData({
+  function openEdit(review: Review) {
+    setEditing(review);
+    setForm({
       name: review.name,
       role: review.role,
       content: review.content,
-      rating: review.rating,
-      avatar: review.avatar || '',
+      rating: String(review.rating),
+      avatar: review.avatar ?? "",
     });
-    setPreviewAvatar(review.avatar || null);
-    setShowForm(true);
-  };
+    setError("");
+    setFormOpen(true);
+  }
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  function closeForm() {
+    setFormOpen(false);
+    setEditing(null);
+    setError("");
+  }
 
-    if (!file.type.startsWith('image/')) {
-      alert('Пожалуйста, выберите изображение');
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      alert('Файл слишком большой. Максимальный размер: 10MB');
-      return;
-    }
-
+  async function uploadAvatar(file: File) {
     setUploading(true);
-
+    setError("");
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body });
       const data = await response.json();
-
-      if (response.ok) {
-        setFormData(prev => ({ ...prev, avatar: data.path }));
-        setPreviewAvatar(data.path);
-      } else {
-        alert(data.error || 'Ошибка при загрузке файла');
-      }
-    } catch (error) {
-      console.error('Ошибка при загрузке файла:', error);
-      alert('Ошибка при загрузке файла');
+      if (!response.ok) throw new Error(data.error || "Ошибка загрузки");
+      setForm((current) => ({ ...current, avatar: data.path }));
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Ошибка загрузки");
     } finally {
       setUploading(false);
     }
-  };
+  }
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Вы уверены, что хотите удалить этот отзыв?')) {
-      return;
-    }
-
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    const payload = {
+      name: form.name.trim(),
+      role: form.role.trim(),
+      content: form.content.trim(),
+      rating: Number(form.rating),
+      avatar: form.avatar.trim() || null,
+    };
     try {
-      const response = await fetch(`/api/reviews/${id}`, {
-        method: 'DELETE',
-      });
-
-      if (response.ok) {
-        fetchReviews();
-      } else {
-        alert('Ошибка при удалении отзыва');
-      }
-    } catch (error) {
-      console.error('Ошибка:', error);
-      alert('Ошибка при удалении отзыва');
+      const response = await fetch(
+        editing ? "/api/reviews/" + editing.id : "/api/reviews",
+        {
+          method: editing ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      );
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error || "Не удалось сохранить отзыв");
+      await load();
+      closeForm();
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Не удалось сохранить отзыв");
+    } finally {
+      setSaving(false);
     }
-  };
+  }
 
-  const resetForm = () => {
-    setFormData({
-      name: '',
-      role: '',
-      content: '',
-      rating: 5,
-      avatar: '',
-    });
-    setPreviewAvatar(null);
-    setEditingReview(null);
-    setShowForm(false);
-  };
-
-  if (loading) {
-    return (
-        <AdminLayout title="Отзывы">
-          <div className="flex items-center justify-center h-64">
-            <div className="text-2xl">Загрузка...</div>
-          </div>
-        </AdminLayout>
-    );
+  async function remove(review: Review) {
+    if (!window.confirm("Удалить отзыв «" + review.name + "»?")) return;
+    try {
+      const response = await fetch("/api/reviews/" + review.id, { method: "DELETE" });
+      if (!response.ok) throw new Error("Не удалось удалить отзыв");
+      setReviews((current) => current.filter((item) => item.id !== review.id));
+    } catch {
+      setError("Не удалось удалить отзыв");
+    }
   }
 
   return (
-    <AdminLayout title="Отзывы">
-      <div className="mb-6">
-        <button
-          onClick={() => {
-            resetForm();
-            setShowForm(true);
-          }}
-          className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-        >
-          + Добавить отзыв
-        </button>
-      </div>
+    <AdminGuard>
+      <AdminLayout
+        title="Отзывы"
+        description="Тексты и оценки клиентов, которые видны на сайте."
+        active="reviews"
+        actions={
+          <button type="button" className="btn btn--primary btn--small" onClick={openCreate}>
+            <Plus size={15} aria-hidden="true" />
+            Новый отзыв
+          </button>
+        }
+      >
+        {error && !formOpen && (
+          <div className="admin-error" role="alert">
+            {error}
+          </div>
+        )}
 
-        {showForm && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-[#1e1b4b]/70 backdrop-blur-sm rounded-2xl border border-purple-900/30 p-6 mb-8"
-          >
-            <h2 className="text-2xl font-semibold mb-4">
-              {editingReview ? 'Редактировать отзыв' : 'Новый отзыв'}
-            </h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
+        {formOpen && (
+          <section className="admin-form-card">
+            <div className="admin-card__head">
               <div>
-                <label className="block text-sm font-medium mb-2">Имя</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  required
-                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
+                <h2>{editing ? "Изменить отзыв" : "Новый отзыв"}</h2>
+                <p>Публикуется без правок — проверьте текст перед сохранением.</p>
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Роль/Должность</label>
-                <input
-                  type="text"
-                  value={formData.role}
-                  onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                  required
-                  placeholder="CEO, Стартапер, и т.д."
-                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Текст отзыва</label>
-                <textarea
-                  value={formData.content}
-                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                  required
-                  rows={4}
-                  className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Рейтинг (1-5)</label>
-                <div className="flex items-center gap-2 mb-2">
-                  {[1, 2, 3, 4, 5].map((rating) => (
-                    <button
-                      key={rating}
-                      type="button"
-                      onClick={() => setFormData({ ...formData, rating })}
-                      className={`p-2 rounded ${
-                        formData.rating >= rating
-                          ? 'bg-yellow-400 text-yellow-900'
-                          : 'bg-purple-700 text-purple-300'
-                      }`}
-                    >
-                      <StarIcon className="w-6 h-6" />
-                    </button>
-                  ))}
-                  <span className="ml-2 text-purple-200">{formData.rating} / 5</span>
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Аватар (опционально)</label>
-                <div className="space-y-3">
+              <button type="button" className="icon-btn" onClick={closeForm} aria-label="Закрыть форму">
+                <X aria-hidden="true" />
+              </button>
+            </div>
+            <form onSubmit={onSubmit}>
+              <div className="form-grid">
+                <div className="field">
+                  <label htmlFor="review-name">Имя</label>
                   <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileUpload}
-                    disabled={uploading}
-                    className="w-full bg-[#312e81]/50 border border-purple-900/30 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700 file:cursor-pointer disabled:opacity-50"
+                    id="review-name"
+                    value={form.name}
+                    onChange={(event) => setForm({ ...form, name: event.target.value })}
+                    required
                   />
-                  {uploading && (
-                    <p className="text-sm text-purple-300">Загрузка...</p>
-                  )}
-                  {previewAvatar && (
-                    <div className="mt-3">
-                      <p className="text-sm text-purple-300 mb-2">Предпросмотр:</p>
-                      <div className="relative w-24 h-24 bg-[#312e81]/30 rounded-full overflow-hidden">
-                        <img
-                          src={previewAvatar}
-                          alt="Avatar preview"
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                          }}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPreviewAvatar(null);
-                            setFormData(prev => ({ ...prev, avatar: '' }));
-                          }}
-                          className="absolute top-0 right-0 bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-full text-xs"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                  {formData.avatar && !previewAvatar && (
-                    <div className="mt-3">
-                      <p className="text-sm text-purple-300 mb-2">Текущий аватар:</p>
-                      <div className="w-24 h-24 bg-[#312e81]/30 rounded-full overflow-hidden">
-                        <img
-                          src={formData.avatar}
-                          alt="Current avatar"
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                          }}
-                        />
-                      </div>
+                </div>
+                <div className="field">
+                  <label htmlFor="review-role">Роль или компания</label>
+                  <input
+                    id="review-role"
+                    value={form.role}
+                    onChange={(event) => setForm({ ...form, role: event.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field field--wide">
+                  <label htmlFor="review-content">Текст отзыва</label>
+                  <textarea
+                    id="review-content"
+                    rows={5}
+                    value={form.content}
+                    onChange={(event) => setForm({ ...form, content: event.target.value })}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="review-rating">Оценка</label>
+                  <select
+                    id="review-rating"
+                    value={form.rating}
+                    onChange={(event) => setForm({ ...form, rating: event.target.value })}
+                  >
+                    <option value="5">5</option>
+                    <option value="4">4</option>
+                    <option value="3">3</option>
+                    <option value="2">2</option>
+                    <option value="1">1</option>
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="review-avatar">Фото</label>
+                  <div className="upload-row">
+                    <input
+                      id="review-avatar"
+                      value={form.avatar}
+                      onChange={(event) => setForm({ ...form, avatar: event.target.value })}
+                      placeholder="/uploads/avatar.png"
+                    />
+                    <label className="btn btn--ghost btn--small upload-label">
+                      <Upload size={14} aria-hidden="true" />
+                      {uploading ? "Загрузка" : "Файл"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (file) uploadAvatar(file);
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {form.avatar && (
+                    <div className="upload-preview upload-preview--avatar">
+                      <img src={form.avatar} alt="Фото автора отзыва" />
                     </div>
                   )}
                 </div>
-                <p className="text-xs text-purple-400 mt-2">Максимальный размер: 10MB. Поддерживаемые форматы: JPG, PNG, GIF, WebP, SVG</p>
               </div>
-              <div className="flex gap-4">
-                <button
-                  type="submit"
-                  className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
-                >
-                  {editingReview ? 'Сохранить' : 'Создать'}
-                </button>
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
-                >
+              {error && (
+                <div className="admin-error" role="alert">
+                  {error}
+                </div>
+              )}
+              <div className="admin-form-actions">
+                <button type="button" className="btn btn--ghost btn--small" onClick={closeForm}>
                   Отмена
+                </button>
+                <button type="submit" className="btn btn--primary btn--small" disabled={saving || uploading}>
+                  {saving ? "Сохраняем" : editing ? "Сохранить" : "Опубликовать"}
                 </button>
               </div>
             </form>
-          </motion.div>
+          </section>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {reviews.map((review) => (
-            <motion.div
-              key={review.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-[#1e1b4b]/70 backdrop-blur-sm rounded-2xl border border-purple-900/30 p-6"
-            >
-              <div className="mb-4">
-                <div className="flex items-center gap-2 mb-3">
-                  {[1, 2, 3, 4, 5].map((rating) => (
-                    <StarIcon
-                      key={rating}
-                      className={`w-5 h-5 ${
-                        rating <= review.rating ? 'text-yellow-400' : 'text-purple-700'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <p className="text-purple-100 mb-4 italic">"{review.content}"</p>
-                <div className="flex items-center">
-                  {review.avatar ? (
-                    <img
-                      src={review.avatar}
-                      alt={review.name}
-                      className="w-12 h-12 rounded-full mr-3"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = 'none';
-                      }}
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 mr-3 flex items-center justify-center text-xl">
-                      {review.name.charAt(0)}
-                    </div>
-                  )}
-                  <div>
-                    <h3 className="font-semibold">{review.name}</h3>
-                    <p className="text-sm text-purple-300">{review.role}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleEdit(review)}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg font-medium transition-colors"
-                >
-                  Редактировать
-                </button>
-                <button
-                  onClick={() => handleDelete(review.id)}
-                  className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg font-medium transition-colors"
-                >
-                  Удалить
-                </button>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        {reviews.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-purple-200 text-lg">Отзывов пока нет. Добавьте первый отзыв!</p>
+        <section className="admin-card">
+          <div className="admin-card__head">
+            <div>
+              <h2>Все отзывы</h2>
+              <p>{reviews.length ? reviews.length + " записей" : "Пока пусто"}</p>
+            </div>
           </div>
-        )}
-    </AdminLayout>
-  );
-}
-
-export default function AdminReviews() {
-  return (
-    <AdminGuard>
-      <AdminReviewsContent />
+          {loading ? (
+            <div className="admin-list">
+              {[0, 1].map((item) => (
+                <div className="admin-list__row" key={item}>
+                  <span className="skeleton" style={{ width: 40, height: 40, borderRadius: 999 }} />
+                  <span className="skeleton" style={{ width: "60%", height: 14 }} />
+                </div>
+              ))}
+            </div>
+          ) : reviews.length === 0 ? (
+            <div className="empty-state">Добавьте первый отзыв — он появится на главной.</div>
+          ) : (
+            <div className="admin-review-list">
+              {reviews.map((review) => (
+                <article className="admin-review" key={review.id}>
+                  <div className="admin-review__body">
+                    <Stars rating={review.rating} />
+                    <p>{review.content}</p>
+                    <div className="admin-review__author">
+                      {review.avatar ? (
+                        <img src={review.avatar} alt="" className="admin-review__avatar" />
+                      ) : (
+                        <span className="admin-review__avatar admin-review__avatar--empty">
+                          {review.name.charAt(0)}
+                        </span>
+                      )}
+                      <span>
+                        <b>{review.name}</b>
+                        {review.role}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="admin-row__actions">
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => openEdit(review)}
+                      aria-label="Изменить"
+                    >
+                      <Pencil aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn--danger"
+                      onClick={() => remove(review)}
+                      aria-label="Удалить"
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </AdminLayout>
     </AdminGuard>
   );
 }
-
