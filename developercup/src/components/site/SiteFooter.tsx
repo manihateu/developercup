@@ -38,7 +38,6 @@ export function SiteFooter() {
           <span>Сайты, приложения, инфраструктура</span>
           <span className="footer-bottom__links">
             <Link href="/#contact">Обсудить проект</Link>
-            <Link href="/admin">Админ-панель</Link>
           </span>
         </div>
       </div>

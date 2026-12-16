@@ -1,7 +1,56 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
+import {
+  Bot,
+  Boxes,
+  Code2,
+  MoreHorizontal,
+  Palette,
+  Smartphone,
+} from "lucide-react";
+import { TopicSelect, type TopicOption } from "@/components/site/TopicSelect";
 
 type Status = { type: "ok" | "error"; text: string } | null;
+
+const DEFAULT_TOPIC = "Веб-разработка";
+
+const TOPIC_OPTIONS: TopicOption[] = [
+  {
+    value: "Веб-разработка",
+    label: "Веб-разработка",
+    hint: "Сайт, веб-приложение, интеграции",
+    icon: Code2,
+  },
+  {
+    value: "Мобильное приложение",
+    label: "Мобильное приложение",
+    hint: "iOS и Android на React Native",
+    icon: Smartphone,
+  },
+  {
+    value: "UI/UX дизайн",
+    label: "UI/UX дизайн",
+    hint: "Прототип, макеты, дизайн-система",
+    icon: Palette,
+  },
+  {
+    value: "DevOps и CI/CD",
+    label: "DevOps и CI/CD",
+    hint: "Docker, деплой, серверы",
+    icon: Boxes,
+  },
+  {
+    value: "Telegram-бот",
+    label: "Telegram-бот",
+    hint: "Заявки, уведомления, интеграции",
+    icon: Bot,
+  },
+  {
+    value: "Другое",
+    label: "Другое",
+    hint: "Опишите задачу в поле ниже",
+    icon: MoreHorizontal,
+  },
+];
 
 export function ContactForm() {
   const [status, setStatus] = useState<Status>(null);
@@ -9,9 +58,14 @@ export function ContactForm() {
   const [form, setForm] = useState({
     name: "",
     email: "",
-    topic: "Сайт",
+    topic: DEFAULT_TOPIC,
     message: "",
   });
+
+  function update(field: "name" | "email" | "topic" | "message", value: string) {
+    setForm((current) => ({ ...current, [field]: value }));
+    if (status) setStatus(null);
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,7 +79,7 @@ export function ContactForm() {
       });
       if (!response.ok) throw new Error("request failed");
       setStatus({ type: "ok", text: "Заявка отправлена. Ответим на email из формы." });
-      setForm({ name: "", email: "", topic: "Сайт", message: "" });
+      setForm({ name: "", email: "", topic: DEFAULT_TOPIC, message: "" });
     } catch {
       setStatus({
         type: "error",
@@ -35,6 +89,13 @@ export function ContactForm() {
       setSending(false);
     }
   }
+
+  const iconState = sending ? " is-sending" : status?.type === "ok" ? " is-sent" : "";
+  const buttonLabel = sending
+    ? "Отправляем заявку"
+    : status?.type === "ok"
+      ? "Заявка отправлена"
+      : "Отправить заявку";
 
   return (
     <form className="contact-form" onSubmit={onSubmit}>
@@ -47,7 +108,7 @@ export function ContactForm() {
             autoComplete="name"
             placeholder="Как к вам обращаться"
             value={form.name}
-            onChange={(event) => setForm({ ...form, name: event.target.value })}
+            onChange={(event) => update("name", event.target.value)}
             required
           />
         </div>
@@ -60,27 +121,20 @@ export function ContactForm() {
             autoComplete="email"
             placeholder="name@example.com"
             value={form.email}
-            onChange={(event) => setForm({ ...form, email: event.target.value })}
+            onChange={(event) => update("email", event.target.value)}
             required
           />
         </div>
       </div>
       <div className="field">
-        <label htmlFor="contact-topic">Что нужно сделать</label>
-        <select
-          id="contact-topic"
-          name="topic"
+        <span className="field__label" id="contact-topic-label">
+          Что нужно сделать
+        </span>
+        <TopicSelect
           value={form.topic}
-          onChange={(event) => setForm({ ...form, topic: event.target.value })}
-        >
-          <option>Сайт</option>
-          <option>Веб-приложение</option>
-          <option>Мобильное приложение</option>
-          <option>Дизайн</option>
-          <option>DevOps и CI/CD</option>
-          <option>Telegram-бот</option>
-          <option>Другое</option>
-        </select>
+          options={TOPIC_OPTIONS}
+          onChange={(value) => update("topic", value)}
+        />
       </div>
       <div className="field">
         <label htmlFor="contact-message">Задача</label>
@@ -89,13 +143,39 @@ export function ContactForm() {
           name="message"
           placeholder="Коротко о проекте, сроках и том, что уже есть"
           value={form.message}
-          onChange={(event) => setForm({ ...form, message: event.target.value })}
+          onChange={(event) => update("message", event.target.value)}
           required
         />
       </div>
-      <button type="submit" className="btn btn--primary" style={{ width: "100%" }} disabled={sending}>
-        {sending ? "Отправляем" : "Отправить заявку"}
-        {!sending && <ArrowRight size={17} aria-hidden="true" />}
+      <button
+        type="submit"
+        className={"btn btn--primary btn--submit" + iconState}
+        disabled={sending}
+        aria-busy={sending}
+      >
+        <span className="submit-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <circle
+              className="submit-ico__ring"
+              cx="12"
+              cy="12"
+              r="9"
+              pathLength="100"
+            />
+            <path
+              className="submit-ico__plane"
+              d="M3.6 11.2 20.1 4c.7-.3 1.3.3 1 1l-7.1 16.6c-.3.7-1.3.7-1.6 0l-2-5.3-5.4-2.1c-.7-.3-.8-1.3-.4-1.6Z"
+              fill="currentColor"
+            />
+            <path className="submit-ico__speed" d="M3 8h4M1.5 13h4.5" />
+            <path
+              className="submit-ico__check"
+              d="m6.5 12.4 3.4 3.5 7.6-8"
+              pathLength="100"
+            />
+          </svg>
+        </span>
+        <span>{buttonLabel}</span>
       </button>
       {status && (
         <div

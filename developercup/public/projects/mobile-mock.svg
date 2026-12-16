@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 640" width="300" height="640">
+  <title>Макет мобильного приложения для поиска подработки</title>
+  <desc>Демонстрационный экран: поиск, карта, карточки заказов и нижняя навигация.</desc>
+  <rect width="300" height="640" fill="#f6f4ef"/>
+
+  <rect width="300" height="214" fill="#5b21b6"/>
+  <circle cx="264" cy="42" r="64" fill="#6d28d9"/>
+  <circle cx="264" cy="42" r="38" fill="none" stroke="#8b5cf6" stroke-width="1.5"/>
+
+  <text x="18" y="50" fill="#e4d8ff" font-family="system-ui, sans-serif" font-size="9" font-weight="700" letter-spacing="1.8">ПОДРАБОТКА</text>
+  <text x="18" y="86" fill="#ffffff" font-family="system-ui, sans-serif" font-size="27" font-weight="800" letter-spacing="-1">Работа рядом</text>
+  <text x="18" y="114" fill="#ffffff" font-family="system-ui, sans-serif" font-size="27" font-weight="800" letter-spacing="-1">с вами</text>
+  <text x="18" y="139" fill="#e4d8ff" font-family="system-ui, sans-serif" font-size="9.5" font-weight="500">Смены и заказы в шаге от дома</text>
+
+  <rect x="18" y="158" width="230" height="40" rx="13" fill="#ffffff"/>
+  <circle cx="37" cy="178" r="7" fill="none" stroke="#6d6578" stroke-width="1.6"/>
+  <path d="M42 183l4 4" stroke="#6d6578" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="52" y="182" fill="#6d6578" font-family="system-ui, sans-serif" font-size="9.5" font-weight="500">Профессия или место</text>
+  <rect x="256" y="158" width="26" height="40" rx="10" fill="#e4d8ff"/>
+  <path d="M263 171h12M263 175h12M263 179h7" stroke="#5b21b6" stroke-width="1.6" stroke-linecap="round"/>
+
+  <circle cx="26" cy="22" r="2" fill="#ffffff"/>
+  <text x="18" y="20" fill="#ffffff" font-family="system-ui, sans-serif" font-size="8" font-weight="700">9:41</text>
+  <rect x="244" y="14" width="4" height="7" rx="1" fill="#ffffff"/>
+  <rect x="250" y="12" width="4" height="9" rx="1" fill="#ffffff"/>
+  <rect x="256" y="10" width="4" height="11" rx="1" fill="#ffffff"/>
+  <rect x="265" y="11" width="15" height="9" rx="2.5" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <rect x="267" y="13" width="9" height="5" rx="1" fill="#ffffff"/>
+
+  <rect x="12" y="224" width="276" height="190" rx="18" fill="#e4d8ff"/>
+  <path d="M12 292h276M12 352h276M88 224v190M206 224v190" stroke="#f6f4ef" stroke-width="10"/>
+  <rect x="24" y="238" width="48" height="38" rx="7" fill="#d9c7fb"/>
+  <rect x="104" y="238" width="82" height="38" rx="7" fill="#d9c7fb"/>
+  <rect x="222" y="238" width="54" height="38" rx="7" fill="#d9c7fb"/>
+  <rect x="24" y="308" width="48" height="28" rx="7" fill="#d9c7fb"/>
+  <rect x="104" y="308" width="82" height="28" rx="7" fill="#d9c7fb"/>
+  <rect x="222" y="308" width="54" height="28" rx="7" fill="#d9c7fb"/>
+  <rect x="24" y="372" width="48" height="26" rx="7" fill="#d9c7fb"/>
+  <rect x="104" y="372" width="82" height="26" rx="7" fill="#d9c7fb"/>
+  <rect x="222" y="372" width="54" height="26" rx="7" fill="#d9c7fb"/>
+
+  <circle cx="94" cy="282" r="15" fill="#5b21b6" opacity="0.16"/>
+  <circle cx="94" cy="282" r="9" fill="#5b21b6" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="94" cy="282" r="2.4" fill="#ffffff"/>
+  <circle cx="212" cy="330" r="15" fill="#5b21b6" opacity="0.16"/>
+  <circle cx="212" cy="330" r="9" fill="#5b21b6" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="212" cy="330" r="2.4" fill="#ffffff"/>
+
+  <rect x="26" y="322" width="248" height="66" rx="14" fill="#ffffff" stroke="#e1dbd1"/>
+  <rect x="38" y="334" width="42" height="42" rx="12" fill="#ede9fe"/>
+  <path d="M53 347h12l3 4v14H50v-14l3-4z" fill="none" stroke="#5b21b6" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M55 347v-3a4 4 0 018 0v3" fill="none" stroke="#5b21b6" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="92" y="348" fill="#17131d" font-family="system-ui, sans-serif" font-size="11" font-weight="800">Курьер</text>
+  <text x="92" y="364" fill="#6d6578" font-family="system-ui, sans-serif" font-size="8.5" font-weight="500">Пешая доставка · рядом</text>
+  <text x="92" y="377" fill="#177245" font-family="system-ui, sans-serif" font-size="8" font-weight="700">Смена 4 часа</text>
+  <circle cx="251" cy="355" r="15" fill="#5b21b6"/>
+  <path d="M246 355h10M252 351l4 4-4 4" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="18" y="444" fill="#17131d" font-family="system-ui, sans-serif" font-size="14" font-weight="800" letter-spacing="-0.4">Подборки</text>
+  <text x="282" y="444" fill="#5b21b6" font-family="system-ui, sans-serif" font-size="9" font-weight="700" text-anchor="end">Все</text>
+
+  <rect x="12" y="456" width="132" height="80" rx="14" fill="#ffffff" stroke="#e1dbd1"/>
+  <rect x="24" y="468" width="28" height="28" rx="9" fill="#ede9fe"/>
+  <path d="M32 478h12M32 482h8" stroke="#5b21b6" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="24" y="514" fill="#17131d" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800">Курьер</text>
+  <text x="24" y="527" fill="#6d6578" font-family="system-ui, sans-serif" font-size="8" font-weight="500">Гибкий график</text>
+
+  <rect x="156" y="456" width="132" height="80" rx="14" fill="#ffffff" stroke="#e1dbd1"/>
+  <rect x="168" y="468" width="28" height="28" rx="9" fill="#e7f5ed"/>
+  <path d="M174 476h16v12h-16zM174 480h16" fill="none" stroke="#177245" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="168" y="514" fill="#17131d" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800">Сборщик</text>
+  <text x="168" y="527" fill="#6d6578" font-family="system-ui, sans-serif" font-size="8" font-weight="500">Рядом с домом</text>
+
+  <rect x="12" y="548" width="276" height="40" rx="12" fill="#e7f5ed"/>
+  <circle cx="32" cy="568" r="9" fill="#177245"/>
+  <path d="M28 568l3 3 6-6" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="565" fill="#177245" font-family="system-ui, sans-serif" font-size="9.5" font-weight="800">Без опыта</text>
+  <text x="48" y="577" fill="#177245" font-family="system-ui, sans-serif" font-size="8" font-weight="500">Покажем, как всё устроено</text>
+
+  <rect x="0" y="600" width="300" height="40" fill="#ffffff"/>
+  <path d="M0 600h300" stroke="#e1dbd1"/>
+  <path d="M33 617l7-6 7 6v9H33z" fill="#5b21b6"/>
+  <circle cx="40" cy="631" r="2" fill="#5b21b6"/>
+  <text x="40" y="636" fill="#5b21b6" font-family="system-ui, sans-serif" font-size="6.5" font-weight="700" text-anchor="middle">Главная</text>
+  <circle cx="111" cy="618" r="6" fill="none" stroke="#8d8598" stroke-width="1.5"/>
+  <path d="M115 622l4 4" stroke="#8d8598" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="111" y="636" fill="#8d8598" font-family="system-ui, sans-serif" font-size="6.5" font-weight="600" text-anchor="middle">Поиск</text>
+  <path d="M177 613h10v13l-5-3-5 3z" fill="none" stroke="#8d8598" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="182" y="636" fill="#8d8598" font-family="system-ui, sans-serif" font-size="6.5" font-weight="600" text-anchor="middle">Избранное</text>
+  <circle cx="252" cy="617" r="4" fill="none" stroke="#8d8598" stroke-width="1.5"/>
+  <path d="M244 628c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="#8d8598" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="252" y="636" fill="#8d8598" font-family="system-ui, sans-serif" font-size="6.5" font-weight="600" text-anchor="middle">Профиль</text>
+</svg>

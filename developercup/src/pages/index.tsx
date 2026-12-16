@@ -8,6 +8,8 @@ import {
   Mail,
   MessageSquare,
 } from "lucide-react";
+import { CaseCard } from "@/components/site/CaseCard";
+import { ClientsMarquee } from "@/components/site/ClientsMarquee";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Stars } from "@/components/site/Stars";
 import { getProjects, getReviews, getTrustedBy, type Project, type Review, type TrustedBy } from "@/lib/content";
@@ -65,8 +67,28 @@ const CONTACT_POINTS = [
   },
 ];
 
+const FRONTEND_TAGS = new Set([
+  "React",
+  "Next.js",
+  "Three.js",
+  "TypeScript",
+  "Tailwind",
+  "Effector",
+  "Framer Motion",
+  "React Aria",
+  "Vue",
+  "Nuxt",
+  "Svelte",
+]);
+
 export default function Home({ projects, reviews, logos }: HomeProps) {
-  const featured = projects.slice(0, 3);
+  const webProjects = projects.filter(
+    (project) => !project.tags.includes("React Native")
+  );
+  const frontendProjects = webProjects.filter((project) =>
+    project.tags.some((tag) => FRONTEND_TAGS.has(tag))
+  );
+  const cases = (frontendProjects.length ? frontendProjects : webProjects).slice(0, 2);
 
   return (
     <>
@@ -116,6 +138,52 @@ export default function Home({ projects, reviews, logos }: HomeProps) {
                 </div>
               </div>
             </div>
+
+            <div className="hero__aside" data-enter="">
+              <div className="hero-console">
+                <div className="hero-console__bar">
+                  <span className="hero-console__dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="hero-console__file">release / pipeline</span>
+                  <span className="hero-console__tag">prod</span>
+                </div>
+                <div className="hero-console__body" aria-hidden="true">
+                  <p className="hero-console__line hero-console__line--cmd">
+                    <span className="hero-console__prompt">$</span> npm run build
+                  </p>
+                  <p className="hero-console__line">
+                    <span className="hero-console__mark">▲</span> Next.js · App Router
+                  </p>
+                  <p className="hero-console__line">
+                    <span className="hero-console__mark">✓</span> Compiled successfully
+                  </p>
+                  <p className="hero-console__line">
+                    <span className="hero-console__mark">✓</span> Types and lint checked
+                  </p>
+                  <p className="hero-console__line hero-console__line--ready">
+                    <span className="hero-console__mark">→</span> Ready on production
+                    <span className="hero-console__caret" aria-hidden="true" />
+                  </p>
+                </div>
+                <div className="hero-console__stages">
+                  {STEPS.map((step, index) => (
+                    <div
+                      className={
+                        "hero-stage" + (index === STEPS.length - 1 ? " hero-stage--active" : "")
+                      }
+                      key={step.title}
+                    >
+                      <span className="hero-stage__dot" aria-hidden="true" />
+                      <span className="hero-stage__label">{step.title}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <p className="hero-console__caption">Путь проекта — от брифа до релиза</p>
+            </div>
           </div>
         </div>
       </section>
@@ -150,57 +218,26 @@ export default function Home({ projects, reviews, logos }: HomeProps) {
         </div>
       </section>
 
-      <section className="section section--surface" id="work">
+      <section className="section section--surface" id="cases">
         <div className="wrap">
           <div className="section-head">
             <div>
-              <span className="kicker">Проекты</span>
-              <h2>Избранные работы</h2>
+              <span className="kicker">Кейсы</span>
+              <h2>Фронтенд-проекты</h2>
             </div>
             <p className="section-head__lead">
-              Три проекта: лендинг, веб-приложение и мобильное приложение.
+              Задача, решение и стек — проекты подтягиваются из админки.
             </p>
           </div>
-          <div className="work-grid">
-            {featured.map((project) => {
-              const inner = (
-                <>
-                  <div className="work-card__plate" aria-hidden="true">
-                    <span>{project.tags[0] ?? "Проект"}</span>
-                  </div>
-                  <h3>{project.title}</h3>
-                  <p>{project.description}</p>
-                  <div className="chip-row">
-                    {project.tags.slice(0, 4).map((tag) => (
-                      <span className="chip" key={tag}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  {project.slug && (
-                    <span className="work-card__foot">
-                      Смотреть проект
-                      <ArrowUpRight aria-hidden="true" />
-                    </span>
-                  )}
-                </>
-              );
-
-              return project.slug ? (
-                <Link
-                  key={project.id}
-                  href={"/projects/" + project.slug}
-                  className="work-card"
-                >
-                  {inner}
-                </Link>
-              ) : (
-                <article key={project.id} className="work-card">
-                  {inner}
-                </article>
-              );
-            })}
-          </div>
+          {cases.length > 0 ? (
+            <div className="cases-grid">
+              {cases.map((project, index) => (
+                <CaseCard project={project} index={index} key={project.id} />
+              ))}
+            </div>
+          ) : (
+            <p className="cases-empty">Проекты скоро появятся.</p>
+          )}
           <div className="section-foot">
             <Link href="/projects" className="text-link">
               Все проекты
@@ -254,13 +291,29 @@ export default function Home({ projects, reviews, logos }: HomeProps) {
               {STACK_GROUPS.map((group) => (
                 <div className="stack-group" key={group.title}>
                   <h3>{group.title}</h3>
-                  {group.items.map((item) => (
-                    <div className="stack-item" key={item.name}>
-                      <img src={item.icon} alt="" width={22} height={22} loading="lazy" />
-                      <span className="stack-item__name">{item.name}</span>
-                      <span className="stack-item__role">{item.role}</span>
-                    </div>
-                  ))}
+                  <div className="stack-items">
+                    {group.items.map((item) => (
+                      <div className="stack-item" key={item.name}>
+                        <span className="stack-item__icon" aria-hidden="true">
+                          {item.icon ? (
+                            <img src={item.icon} alt="" width={22} height={22} loading="lazy" />
+                          ) : (
+                            <span className="stack-item__mark">{item.mark}</span>
+                          )}
+                        </span>
+                        <span className="stack-item__name">{item.name}</span>
+                        <span className="stack-item__role">{item.role}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <Link
+                    href={"/services/" + group.service}
+                    className="stack-group__more"
+                    aria-label={"Подробнее — " + group.title}
+                  >
+                    Подробнее
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </Link>
                 </div>
               ))}
             </div>
@@ -270,27 +323,7 @@ export default function Home({ projects, reviews, logos }: HomeProps) {
 
       <section className="section section--line" id="reviews">
         <div className="wrap">
-          {logos.length > 0 && (
-            <div className="clients">
-              <span className="clients__label">Нам доверяют</span>
-              <div className="clients__track">
-                <div className="clients__row">
-                  {logos.map((logo) => (
-                    <div className="client-logo" key={logo.id}>
-                      <img src={logo.logo} alt={logo.name} loading="lazy" />
-                    </div>
-                  ))}
-                </div>
-                <div className="clients__row" aria-hidden="true">
-                  {logos.map((logo) => (
-                    <div className="client-logo" key={logo.id}>
-                      <img src={logo.logo} alt="" loading="lazy" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+          <ClientsMarquee logos={logos} />
           <div className="section-head">
             <div>
               <span className="kicker">Отзывы</span>

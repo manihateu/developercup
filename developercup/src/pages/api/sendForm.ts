@@ -1,4 +1,6 @@
-export default async function handler(req, res) {
+import type { NextApiRequest, NextApiResponse } from "next";
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const TELEGRAM_TOKEN = "7972973646:AAGoQ-AqGJMpDBa_uUe-I494XVQgVWiimsk";
   const CHAT_ID = "951991093";
   const TG_API_URL = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`;

@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Html, OrbitControls, useGLTF, useProgress } from "@react-three/drei";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { ContactShadows, OrbitControls, useGLTF, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { useTheme } from "@/lib/theme";
 
@@ -98,7 +98,11 @@ function KeyboardModel({
 }) {
   const gltf = useGLTF(MODEL_URL);
 
-  const { wrapper, minY, keysBox } = useMemo(() => cleanAndFit(gltf.scene), [gltf.scene]);
+  // Клонируем сцену: cleanAndFit меняет иерархию, а GLTF кэшируется между страницами.
+  const { wrapper, minY, keysBox } = useMemo(
+    () => cleanAndFit(gltf.scene.clone(true)),
+    [gltf.scene]
+  );
 
   const groupRef = useRef<THREE.Group>(null);
   const ripplesRef = useRef<Ripple[]>([]);
@@ -109,6 +113,11 @@ function KeyboardModel({
   const ringGeo = useMemo(() => new THREE.RingGeometry(0.028, 0.046, 28), []);
 
   useEffect(() => () => {
+    ripplesRef.current.forEach((ripple) => {
+      rippleGroupRef.current?.remove(ripple.mesh);
+      (ripple.mesh.material as THREE.Material).dispose();
+    });
+    ripplesRef.current = [];
     ringGeo.dispose();
   }, [ringGeo]);
 
@@ -199,44 +208,16 @@ function KeyboardModel({
   );
 }
 
-function Sizer({ stageRef }: { stageRef: StageRef }) {
-  const set = useThree((state) => state.set);
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const apply = () =>
-      set({
-        size: {
-          width: el.clientWidth,
-          height: el.clientHeight,
-          top: 0,
-          left: 0,
-          updateStyle: true,
-        },
-      });
-    apply();
-    const observer = new ResizeObserver(apply);
-    observer.observe(el);
-    window.addEventListener("resize", apply);
-    const t1 = setTimeout(apply, 400);
-    const t2 = setTimeout(apply, 1500);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", apply);
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [set, stageRef]);
-  return null;
-}
-
 function LoadingHud() {
-  const { active } = useProgress();
-  if (!active) return null;
+  const { active, progress } = useProgress();
   return (
-    <Html center className="kb-loading">
-      Загружаем модель…
-    </Html>
+    <div
+      className={"kb-loading" + (active ? " is-active" : "")}
+      aria-hidden={!active}
+      aria-live="polite"
+    >
+      Загружаем модель{progress > 0 ? " · " + Math.round(progress) + "%" : "…"}
+    </div>
   );
 }
 
@@ -254,14 +235,12 @@ export function Keyboard3D() {
           gl={{ antialias: true, alpha: true }}
           style={{ background: "transparent", width: "100%", height: "100%" }}
         >
-          <Sizer stageRef={stageRef} />
           <ambientLight intensity={0.8} />
           <directionalLight position={[4, 7, 3]} intensity={1.8} />
           <directionalLight position={[-5, 3.5, -4]} intensity={0.6} />
           <Suspense fallback={null}>
             <KeyboardModel stageRef={stageRef} rippleColor={rippleColor} />
           </Suspense>
-          <LoadingHud />
           <OrbitControls
             makeDefault
             enableZoom={false}
@@ -272,7 +251,7 @@ export function Keyboard3D() {
           />
         </Canvas>
       </div>
-      <span className="kb-hint">Зажмите и крутите · клик — нажатие клавиши</span>
+      <LoadingHud />
     </div>
   );
 }

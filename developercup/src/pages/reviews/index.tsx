@@ -2,6 +2,7 @@ import type { GetServerSideProps } from "next";
 import Head from "next/head";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { ClientsMarquee } from "@/components/site/ClientsMarquee";
 import { Stars } from "@/components/site/Stars";
 import { getReviews, getTrustedBy, type Review, type TrustedBy } from "@/lib/content";
 
@@ -52,27 +53,7 @@ export default function ReviewsPage({ reviews, logos }: ReviewsProps) {
 
       <section className="page-section">
         <div className="wrap">
-          {logos.length > 0 && (
-            <div className="clients">
-              <span className="clients__label">Нам доверяют</span>
-              <div className="clients__track">
-                <div className="clients__row">
-                  {logos.map((logo) => (
-                    <div className="client-logo" key={logo.id}>
-                      <img src={logo.logo} alt={logo.name} loading="lazy" />
-                    </div>
-                  ))}
-                </div>
-                <div className="clients__row" aria-hidden="true">
-                  {logos.map((logo) => (
-                    <div className="client-logo" key={logo.id}>
-                      <img src={logo.logo} alt="" loading="lazy" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+          <ClientsMarquee logos={logos} />
 
           {reviews.length === 0 ? (
             <div className="empty-state">Отзывы появятся здесь после публикации.</div>
