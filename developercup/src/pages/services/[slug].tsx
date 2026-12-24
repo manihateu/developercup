@@ -12,7 +12,7 @@ import {
   useTransform,
 } from "motion/react";
 import { MobileScrollShowcase } from "@/components/site/MobileScrollShowcase";
-import { getService, SERVICES, type Service } from "@/lib/services";
+import { getService, SERVICES, type Service, type ServiceStep } from "@/lib/services";
 
 const Keyboard3D = dynamic(
   () => import("@/components/site/Keyboard3D").then((module) => module.Keyboard3D),
@@ -67,12 +67,69 @@ function ProcessStepCard({
   );
 }
 
+function ServiceProcess({
+  steps,
+  reduce,
+}: {
+  steps: ServiceStep[];
+  reduce: boolean | null;
+}) {
+  const processRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: processProgress } = useScroll({
+    target: processRef,
+    offset: ["start 0.72", "end 0.28"],
+  });
+  const processLineScale = useSpring(processProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  return (
+    <div className="service-process-wrap" ref={processRef}>
+      <div className="service-process-sticky">
+        <div className="service-process-track">
+          <div className="service-process-track__meta">
+            <span className="service-process-track__label">Путь проекта</span>
+            <span className="service-process-track__count">{steps.length} шага</span>
+          </div>
+          <div className="service-process-track__rail" aria-hidden="true">
+            <motion.span
+              className="service-process-track__fill"
+              style={{ scaleX: reduce ? 1 : processLineScale }}
+            />
+          </div>
+          <div className="service-process-track__steps">
+            {steps.map((step) => (
+              <span className="service-process-track__step" key={step.title}>
+                <span className="service-process-track__step-name">{step.title}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="service-process">
+          {steps.map((step, index) => (
+            <ProcessStepCard
+              key={step.title}
+              step={step}
+              index={index}
+              total={steps.length}
+              progress={processLineScale}
+              reduce={reduce}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ServicePage({ service }: ServiceProps) {
   const reduce = useReducedMotion();
   const others = SERVICES.filter((item) => item.slug !== service.slug);
 
   const heroRef = useRef<HTMLElement>(null);
-  const processRef = useRef<HTMLDivElement>(null);
   const storyRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress: pageProgress } = useScroll();
@@ -87,12 +144,6 @@ export default function ServicePage({ service }: ServiceProps) {
   const panelY = useTransform(heroProgress, [0, 1], [0, -40]);
   const glowY = useTransform(heroProgress, [0, 1], [0, 140]);
   const glowX = useTransform(heroProgress, [0, 1], [0, -50]);
-
-  const { scrollYProgress: processProgress } = useScroll({
-    target: processRef,
-    offset: ["start 0.72", "end 0.28"],
-  });
-  const processLineScale = useSpring(processProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
 
   const { scrollYProgress: storyProgress } = useScroll({
     target: storyRef,
@@ -231,39 +282,7 @@ export default function ServicePage({ service }: ServiceProps) {
           </div>
 
           {service.slug === "web-development" && (
-          <div className="service-process-wrap" ref={processRef}>
-            <div className="service-process-sticky">
-              <div className="service-process-track">
-                <div className="service-process-track__meta">
-                  <span className="service-process-track__label">Путь проекта</span>
-                  <span className="service-process-track__count">{service.process.length} шага</span>
-                </div>
-                <div className="service-process-track__rail" aria-hidden="true">
-                  <motion.span className="service-process-track__fill" style={{ scaleX: reduce ? 1 : processLineScale }} />
-                </div>
-                <div className="service-process-track__steps">
-                  {service.process.map((step, index) => (
-                    <span className="service-process-track__step" key={step.title}>
-                            <span className="service-process-track__step-name">{step.title}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="service-process">
-                {service.process.map((step, index) => (
-                  <ProcessStepCard
-                    key={step.title}
-                    step={step}
-                    index={index}
-                    total={service.process.length}
-                    progress={processLineScale}
-                    reduce={reduce}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+            <ServiceProcess steps={service.process} reduce={reduce} />
           )}
 
           <motion.div className="chip-row service-chips" {...inView(0.1)}>

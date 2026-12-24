@@ -26,7 +26,7 @@ function applyTheme(theme: Theme) {
   root.style.colorScheme = theme;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", theme === "dark" ? "#0b0a0f" : "#f6f4ef");
+    meta.setAttribute("content", theme === "dark" ? "#09090b" : "#ffffff");
   }
 }
 

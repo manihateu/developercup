@@ -14,7 +14,7 @@ export default function Document() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="page-type" content="service" />
         <meta name="site-kind" content="other" />
-        <meta name="theme-color" content="#f6f4ef" />
+        <meta name="theme-color" content="#ffffff" />
         <link rel="canonical" href="https://developercup.tech/" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="ru_RU" />
