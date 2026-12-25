@@ -1,15 +1,4 @@
-import { Manrope, JetBrains_Mono } from "next/font/google";
-
-export const manrope = Manrope({
-  subsets: ["cyrillic", "latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-manrope",
-  display: "swap",
-});
-
-export const mono = JetBrains_Mono({
-  subsets: ["cyrillic", "latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-  display: "swap",
-});
+// Self-hosted fonts: @font-face rules live in src/styles/fonts.css,
+// woff2 files in public/fonts. Kept for the _app.tsx variable contract.
+export const manrope = { variable: "--font-manrope" };
+export const mono = { variable: "--font-mono" };

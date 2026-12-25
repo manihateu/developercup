@@ -8,12 +8,22 @@ out
 .yarn
 *.tsbuildinfo
 
-# Local metadata and secrets
+# Local metadata, logs, and secrets
+.git
+.gitignore
 .DS_Store
+*.log
+build_out.txt
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 .env*
 !.env.example
+README.md
 
 # Runtime data and user uploads are provided via volumes, not baked into the image
+data/*
+!data/*.json
 data/database.db
 data/database.db-*
 public/uploads/*

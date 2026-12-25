@@ -1,9 +1,10 @@
 import fs from 'fs';
 import path from 'path';
-import db, { initDatabase } from '../src/lib/db';
+import { getDb, initDatabase } from '../src/lib/db';
 
 // Инициализируем БД
-initDatabase();
+const db = getDb();
+initDatabase(db);
 
 const dataDir = path.join(process.cwd(), 'data');
 
