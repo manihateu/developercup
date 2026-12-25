@@ -26,7 +26,7 @@ COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 # Seed-файлы нужны для первичного наполнения БД, если volume с data пуст
-COPY --from=builder /app/data/*.json ./data/
+COPY data/*.json ./data/
 
 # Создаем папки для данных и загрузок (они будут перезаписаны volumes, но это гарантирует их существование)
 # и проверяем, что better-sqlite3 из standalone-сборки действительно загружается.

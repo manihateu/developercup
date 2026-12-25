@@ -1,3 +1,4 @@
+import "@/styles/fonts.css";
 import "@/styles/globals.css";
 import "@/styles/admin.css";
 import "@/styles/responsive.css";

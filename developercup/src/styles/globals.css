@@ -67,8 +67,9 @@ html[data-theme="dark"] {
 @theme inline {
   --color-background: var(--bg);
   --color-foreground: var(--ink);
+  --font-manrope: "Manrope";
   --font-sans: var(--font-manrope);
-  --font-mono: var(--font-mono);
+  --font-mono: "JetBrains Mono";
 }
 
 /* ------------------------------------------------------------------

@@ -5,20 +5,10 @@ import { slugify } from './slug';
 
 const dbPath = path.join(process.cwd(), 'data', 'database.db');
 
-// Создаем директорию, если её нет
-const dbDir = path.dirname(dbPath);
-if (!fs.existsSync(dbDir)) {
-  fs.mkdirSync(dbDir, { recursive: true });
-}
-
-// Создаем подключение к БД
-const db = new Database(dbPath);
-
-// Включаем foreign keys
-db.pragma('foreign_keys = ON');
+let instance: Database.Database | null = null;
 
 // Инициализация схемы БД
-export function initDatabase() {
+export function initDatabase(db: Database.Database) {
   // Таблица проектов
   db.exec(`
     CREATE TABLE IF NOT EXISTS projects (
@@ -129,7 +119,7 @@ function readSeed<T>(fileName: string): T[] {
 }
 
 // Заполняем пустую базу контентом из JSON, чтобы сайт не открывался пустым.
-function seedDatabase() {
+function seedDatabase(db: Database.Database) {
   const projectCount = db.prepare('SELECT COUNT(*) AS count FROM projects').get() as { count: number };
   if (projectCount.count === 0) {
     const projects = readSeed<ProjectSeed>('projects.json');
@@ -184,9 +174,34 @@ function seedDatabase() {
   }
 }
 
-// Инициализируем БД при первом импорте
-initDatabase();
-seedDatabase();
+// Ленивая инициализация: next build только импортирует модули страниц и не должен
+// создавать/записывать runtime-БД. Подключение и сидирование происходят при первом
+// обращении к БД уже в запущенном приложении.
+function getDb(): Database.Database {
+  if (instance) return instance;
+  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  const db = new Database(dbPath);
+  db.pragma('busy_timeout = 5000');
+  db.pragma('foreign_keys = ON');
+  try {
+    initDatabase(db);
+    seedDatabase(db);
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+  instance = db;
+  return db;
+}
 
+const db = new Proxy({} as Database.Database, {
+  get(_target, prop) {
+    const real = getDb() as unknown as Record<string | symbol, unknown>;
+    const value = real[prop];
+    return typeof value === 'function' ? value.bind(real) : value;
+  },
+});
+
+export { getDb };
 export default db;
 
