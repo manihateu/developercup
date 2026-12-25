@@ -12,6 +12,8 @@ import {
   useTransform,
 } from "motion/react";
 import { MobileScrollShowcase } from "@/components/site/MobileScrollShowcase";
+import { DesignShowcase } from "@/components/site/DesignShowcase";
+import { DevOpsShowcase } from "@/components/site/DevOpsShowcase";
 import { getService, SERVICES, type Service, type ServiceStep } from "@/lib/services";
 
 const Keyboard3D = dynamic(
@@ -253,59 +255,70 @@ export default function ServicePage({ service }: ServiceProps) {
       <section className="page-section page-section--line service-story" ref={storyRef}>
         <motion.div className="service-story__glow" aria-hidden="true" style={reduce ? undefined : { y: storyGlowY }} />
         <div className="wrap">
-          <motion.div className="section-head" {...inView(0)}>
-            <div>
+          <div className="service-story__layout">
+            <motion.aside className="service-story__aside" {...inView(0)}>
               <span className="kicker">Подробнее</span>
               <h2>Как устроена работа</h2>
-            </div>
-            <p className="section-head__lead">
-              От идеи до запуска — без хаоса и лишних сюрпризов.
-            </p>
-          </motion.div>
-
-          <div className="service-cols">
-            <motion.div className="prose service-prose" {...inView(0.06)}>
-              {service.description.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </motion.div>
-
-            <motion.div className="service-outcome" {...inView(0.14)}>
-              <span className="kicker">На выходе</span>
-              <p>{service.outcome}</p>
-              <div className="service-outcome__mark" aria-hidden="true">
+              <p className="service-story__lead">
+                От идеи до запуска — без хаоса и лишних сюрпризов.
+              </p>
+              <div className="service-story__aside-mark" aria-hidden="true">
                 <span />
                 <span />
                 <span />
               </div>
-            </motion.div>
+            </motion.aside>
+
+            <div className="service-story__main">
+              <ol className="service-story__list">
+                {service.description.map((paragraph, index) => (
+                  <motion.li
+                    className="service-story__item"
+                    key={paragraph}
+                    {...inView(0.05 + index * 0.05)}
+                  >
+                    <span className="service-story__index" aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <p>{paragraph}</p>
+                  </motion.li>
+                ))}
+              </ol>
+            </div>
           </div>
 
           {service.slug === "web-development" && (
             <ServiceProcess steps={service.process} reduce={reduce} />
           )}
 
-          <motion.div className="chip-row service-chips" {...inView(0.1)}>
-            {service.stack.map((item, index) => (
-              <motion.span
-                className="chip"
-                key={item}
-                initial={reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{
-                  duration: reduce ? 0 : 0.36,
-                  delay: reduce ? 0 : 0.12 + index * 0.035,
-                  ease: EASE,
-                }}
-                whileHover={reduce ? undefined : { y: -2, transition: { duration: 0.18 } }}
-              >
-                {item}
-              </motion.span>
-            ))}
+          <motion.div className="service-story__stack" {...inView(0.08)}>
+            <span className="service-story__stack-label">Стек</span>
+            <div className="chip-row">
+              {service.stack.map((item, index) => (
+                <motion.span
+                  className="chip"
+                  key={item}
+                  initial={reduce ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{
+                    duration: reduce ? 0 : 0.36,
+                    delay: reduce ? 0 : 0.12 + index * 0.035,
+                    ease: EASE,
+                  }}
+                  whileHover={reduce ? undefined : { y: -2, transition: { duration: 0.18 } }}
+                >
+                  {item}
+                </motion.span>
+              ))}
+            </div>
           </motion.div>
         </div>
       </section>
+
+      {service.slug === "design" && <DesignShowcase />}
+
+      {service.slug === "ci-cd" && <DevOpsShowcase />}
 
       {service.slug === "mobile-development" && <MobileScrollShowcase />}
 
