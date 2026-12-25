@@ -1,0 +1,62 @@
+
+> developercup@0.1.0 build
+> next build
+
+   ▲ Next.js 15.3.2
+
+   Skipping validation of types
+   Skipping linting
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 19.0s
+   Collecting page data ...
+   Generating static pages (0/12) ...
+   Generating static pages (3/12) 
+   Generating static pages (6/12) 
+   Generating static pages (9/12) 
+ ✓ Generating static pages (12/12)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (pages)                                   Size  First Load JS
+┌ ƒ /                                        9.99 kB         115 kB
+├   /_app                                        0 B         105 kB
+├ ○ /404                                     2.47 kB         108 kB
+├ ○ /admin (893 ms)                          2.95 kB         108 kB
+├ ○ /admin/login (888 ms)                    2.95 kB         108 kB
+├ ○ /admin/projects (888 ms)                 4.87 kB         110 kB
+├ ○ /admin/reviews (889 ms)                  4.49 kB         110 kB
+├ ○ /admin/trusted-by (888 ms)               3.96 kB         109 kB
+├ ƒ /api/auth/check                              0 B         105 kB
+├ ƒ /api/auth/login                              0 B         105 kB
+├ ƒ /api/auth/logout                             0 B         105 kB
+├ ƒ /api/hello                                   0 B         105 kB
+├ ƒ /api/projects                                0 B         105 kB
+├ ƒ /api/projects/[id]                           0 B         105 kB
+├ ƒ /api/projects/slug/[slug]                    0 B         105 kB
+├ ƒ /api/reviews                                 0 B         105 kB
+├ ƒ /api/reviews/[id]                            0 B         105 kB
+├ ƒ /api/sendForm                                0 B         105 kB
+├ ƒ /api/trusted-by                              0 B         105 kB
+├ ƒ /api/trusted-by/[id]                         0 B         105 kB
+├ ƒ /api/upload                                  0 B         105 kB
+├ ƒ /api/uploads/[...path]                       0 B         105 kB
+├ ƒ /projects                                2.47 kB         108 kB
+├ ƒ /projects/[slug]                         1.47 kB         112 kB
+├ ƒ /reviews                                 3.36 kB         108 kB
+└ ● /services/[slug] (2752 ms)               95.9 kB         206 kB
+    ├ /services/web-development (888 ms)
+    ├ /services/mobile-development (887 ms)
+    ├ /services/design (886 ms)
+    ├ /services/ci-cd
+    └ /services/bots
++ First Load JS shared by all                 121 kB
+  ├ chunks/framework-2f335d22a7318891.js     57.7 kB
+  ├ chunks/main-b2b1464516793682.js          36.6 kB
+  ├ css/d2f226192445cb24.css                 16.2 kB
+  └ other shared chunks (total)              10.7 kB
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses getStaticProps)
+ƒ  (Dynamic)  server-rendered on demand
+
+EXIT:0  
