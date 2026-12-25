@@ -1,16 +1,27 @@
+# Dependencies and build artifacts are installed/built inside the image.
+# Never copy host node_modules/.next: native addons like better-sqlite3 are
+# linked against the host libc (e.g. glibc/macOS) and fail in Alpine (musl).
 node_modules
 .next
+out
+.npm-cache
+.yarn
+*.tsbuildinfo
+
+# Local metadata, logs, and secrets
 .git
 .gitignore
+.DS_Store
 *.log
 build_out.txt
-build5.log
-data
-public/uploads/*
-!public/uploads/.gitkeep
-tsconfig.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.env*.local
+.env*
+!.env.example
 README.md
+
+# Runtime data and user uploads are provided via volumes, not baked into the image
+data
+public/uploads/*
+!public/uploads/.gitkeep
