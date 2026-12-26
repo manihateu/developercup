@@ -24,5 +24,7 @@ README.md
 # Runtime data and user uploads are provided via volumes, not baked into the image
 data/*
 !data/*.json
+data/database.db
+data/database.db-*
 public/uploads/*
 !public/uploads/.gitkeep
