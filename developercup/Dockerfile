@@ -11,7 +11,8 @@ COPY . .
 # Alpine использует musl; бинарник, собранный под glibc (например,
 # скопированный из node_modules хоста), упадёт здесь, а не в проде.
 RUN node -e "const Database = require('better-sqlite3'); const db = new Database(':memory:'); db.prepare('SELECT 1').get(); db.close();"
-
+ENV UV_USE_IO_URING=0
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN yarn run build
 
 FROM node:22-alpine

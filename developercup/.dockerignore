@@ -22,6 +22,7 @@ yarn-error.log*
 README.md
 
 # Runtime data and user uploads are provided via volumes, not baked into the image
-data
+data/*
+!data/*.json
 public/uploads/*
 !public/uploads/.gitkeep
