@@ -1298,21 +1298,109 @@ const CONNECTIONS: Array<{
   },
 ];
 
-function CameraRig() {
+// On a narrow canvas the whole 25 x 14 world does not fit legibly, so the
+// camera zooms in and follows the pipeline as the story unfolds (the x axis
+// of the rotated scene maps 1:1 to screen x). Keyframes are synced with
+// DEVOPS_TIMELINE: developer -> build/test -> servers -> k8s -> data ->
+// monitoring, then a final zoom-out for "Единый организм".
+const COMPACT_FOCUS: [number, number][] = [
+  [0, -8.2],
+  [2.9, -7.8],
+  [3.8, -5.8],
+  [5.2, -4.4],
+  [6.3, -1.6],
+  [7.4, 0.2],
+  [9.4, 0.4],
+  [11.2, 1.4],
+  [12.6, 2.2],
+  [14.4, 4.6],
+  [16.2, 6.2],
+  [18.6, 6.5],
+  [20.4, 6.9],
+  [22.2, 6.2],
+  [23.2, 4.2],
+  [24.4, 3.0],
+  [26.2, 4.0],
+  [27.2, 7.2],
+  [30.6, 7.4],
+  [32.2, 4.6],
+  [36, 0.5],
+];
+
+function compactFocusX(elapsed: number) {
+  const last = COMPACT_FOCUS[COMPACT_FOCUS.length - 1];
+  if (elapsed >= last[0]) return last[1];
+  for (let i = 0; i < COMPACT_FOCUS.length - 1; i += 1) {
+    const from = COMPACT_FOCUS[i];
+    const to = COMPACT_FOCUS[i + 1];
+    if (elapsed <= to[0]) {
+      return from[1] + (to[1] - from[1]) * smooth((elapsed - from[0]) / (to[0] - from[0]));
+    }
+  }
+  return last[1];
+}
+
+const CAMERA_BASE = new THREE.Vector3(14, 14, 14);
+const CAMERA_RIGHT_X = Math.SQRT1_2;
+const CAMERA_RIGHT_Z = -Math.SQRT1_2;
+const CAMERA_UP_X = -1 / Math.sqrt(6);
+const CAMERA_UP_Y = 2 / Math.sqrt(6);
+const CAMERA_UP_Z = -1 / Math.sqrt(6);
+
+function CameraRig({ timeline }: { timeline: TimelineRef }) {
   const { camera, size } = useThree();
+  const compact = size.width > 0 && size.width < 620;
 
   useLayoutEffect(() => {
     if (!(camera instanceof THREE.OrthographicCamera)) return;
-    const fit = Math.min(size.width / 25.5, size.height / 12.5);
+    const fit = compact
+      ? size.width / 23.5
+      : Math.min(size.width / 25.5, size.height / 12.5);
+    if (!Number.isFinite(fit) || fit <= 0) return;
     camera.left = -size.width / (2 * fit);
     camera.right = size.width / (2 * fit);
     camera.top = size.height / (2 * fit);
     camera.bottom = -size.height / (2 * fit);
     camera.zoom = 1;
-    camera.position.set(14, 14, 14);
+    camera.position.copy(CAMERA_BASE);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
-  }, [camera, size]);
+  }, [camera, size, compact]);
+
+  useFrame(() => {
+    if (!(camera instanceof THREE.OrthographicCamera)) return;
+
+    if (!compact) {
+      camera.zoom = 1;
+      camera.position.copy(CAMERA_BASE);
+      camera.lookAt(0, 0, 0);
+      camera.updateProjectionMatrix();
+      return;
+    }
+
+    const elapsed = timeline.current.elapsed;
+    const zoom = THREE.MathUtils.lerp(
+      THREE.MathUtils.lerp(2.25, 1.6, clamp01((size.width - 380) / 240)),
+      1.08,
+      smooth((elapsed - 30.8) / 4.2)
+    );
+    const focusX = compactFocusX(elapsed);
+    const focusY = 0.45;
+
+    // Shift camera and target together so the view pans without rotating.
+    const shiftX = focusX * CAMERA_RIGHT_X + focusY * CAMERA_UP_X;
+    const shiftY = focusY * CAMERA_UP_Y;
+    const shiftZ = focusX * CAMERA_RIGHT_Z + focusY * CAMERA_UP_Z;
+
+    camera.zoom = zoom;
+    camera.position.set(
+      CAMERA_BASE.x + shiftX,
+      CAMERA_BASE.y + shiftY,
+      CAMERA_BASE.z + shiftZ
+    );
+    camera.lookAt(shiftX, shiftY, shiftZ);
+    camera.updateProjectionMatrix();
+  });
 
   return null;
 }
@@ -1320,11 +1408,12 @@ function CameraRig() {
 function Scene({
   active,
   onStageChange,
+  timeline,
 }: {
   active: boolean;
   onStageChange?: (index: number) => void;
+  timeline: TimelineRef;
 }) {
-  const timeline = useRef({ elapsed: 0 });
   const reducedRef = useRef(false);
   const lastStep = useRef(-1);
 
@@ -1341,7 +1430,7 @@ function Scene({
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
-  }, [onStageChange]);
+  }, [onStageChange, timeline]);
 
   useFrame((_, delta) => {
     if (!active || reducedRef.current) return;
@@ -1413,6 +1502,7 @@ export const DevOpsPipeline3D = memo(function DevOpsPipeline3D({
   onStageChange?: (index: number) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const timeline = useRef({ elapsed: 0 });
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
@@ -1440,12 +1530,12 @@ export const DevOpsPipeline3D = memo(function DevOpsPipeline3D({
         camera={{ position: [14, 14, 14], near: -100, far: 200 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
-        <CameraRig />
+        <CameraRig timeline={timeline} />
         <ambientLight intensity={0.72} />
         <directionalLight position={[8, 14, 10]} intensity={1.35} color="#ece8ff" />
         <directionalLight position={[-10, 8, -8]} intensity={0.5} color="#7c6df2" />
         <pointLight position={[0, 6, 0]} intensity={0.55} color="#8b5cf6" distance={30} />
-        <Scene active={inView} onStageChange={onStageChange} />
+        <Scene active={inView} onStageChange={onStageChange} timeline={timeline} />
       </Canvas>
     </div>
   );

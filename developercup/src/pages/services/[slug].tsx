@@ -332,13 +332,7 @@ export default function ServicePage({ service }: ServiceProps) {
               viewport={{ once: true, margin: "-80px" }}
               transition={{ duration: reduce ? 0 : 0.8, ease: EASE }}
             >
-              <div className="kb-visual__frame">
-                <Keyboard3D />
-                <div className="kb-visual__hint" aria-hidden="true">
-                  <span className="kb-visual__hint-dot" />
-                  интерактивная 3D-модель
-                </div>
-              </div>
+              <Keyboard3D />
             </motion.div>
 
             <motion.div

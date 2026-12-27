@@ -30,61 +30,118 @@ export function MobileScrollShowcase() {
     const track = trackRef.current;
     const card = cardRef.current;
     if (!root || !track || !card) return;
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      window.matchMedia("(max-width: 900px)").matches
-    ) {
-      gsap.set("[data-floating-piece], [data-phone]", { autoAlpha: 1 });
-      gsap.set("[data-copy] > *", { opacity: 1, y: 0 });
-      return;
-    }
 
-    const ctx = gsap.context(() => {
-      gsap.set("[data-phone]", { transformOrigin: "50% 50%", z: 0.1 });
-      gsap.set("[data-floating-piece]", { transformOrigin: "50% 50%", z: 0.1 });
-      gsap.set("[data-copy] > *", { opacity: 0, y: 64 });
+    const mm = gsap.matchMedia();
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: track,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 1,
-          invalidateOnRefresh: true,
-        },
-      });
+    mm.add(
+      {
+        // GSAP only invokes the callback for a matching condition set, so this
+        // always-true entry keeps the desktop story alive as well.
+        all: "all",
+        reduce: "(prefers-reduced-motion: reduce)",
+        compact: "(max-width: 1000px)",
+      },
+      (context) => {
+        const reduce = Boolean(context.conditions?.reduce);
+        const compact = Boolean(context.conditions?.compact);
 
-      tl.to("[data-copy] > *", {
-        opacity: 1,
-        y: 0,
-        duration: 0.9,
-        stagger: 0.18,
-        ease: "power2.out",
-      }, 0)
-        .fromTo("[data-phone]",
-          { y: 420, z: -600, rotationX: 26, scale: 0.72, autoAlpha: 0, filter: "blur(18px)", immediateRender: true },
-          { y: 0, z: 0, rotationX: 0, scale: 1, autoAlpha: 1, filter: "blur(0px)", duration: 1.6, ease: "power2.out" },
-          0.15)
-        .fromTo("[data-floating-piece]",
-          { y: 90, z: -180, rotationX: -36, autoAlpha: 0, filter: "blur(14px)", immediateRender: true },
-          { y: 0, z: 0, rotationX: 0, autoAlpha: 1, filter: "blur(0px)", stagger: 0.22, duration: 1.1, ease: "power2.out" },
-          1.0)
-        .to({}, { duration: 0.9 })
-        .to("[data-copy] > *", {
-          y: -90, autoAlpha: 0, filter: "blur(10px)", stagger: 0.1, duration: 0.9,
-        }, ">")
-        .to("[data-floating-piece]", {
-          y: -90, z: -260, scale: 0.88, rotationX: -10, autoAlpha: 0, filter: "blur(12px)", stagger: 0.1, duration: 1.2,
-        }, "<")
-        .to("[data-phone]", {
-          y: -220, z: -500, rotationX: -26, rotationY: -18, scale: 0.62, autoAlpha: 0, filter: "blur(18px)", duration: 1.4,
-        }, "<");
-    }, root);
+        if (reduce) {
+          gsap.set("[data-floating-piece], [data-phone]", {
+            autoAlpha: 1,
+            clearProps: "transform,filter",
+          });
+          gsap.set("[data-copy] > *", {
+            opacity: 1,
+            y: 0,
+            clearProps: "filter",
+          });
+          return;
+        }
 
-    return () => ctx.revert();
+        gsap.set("[data-phone]", { transformOrigin: "50% 50%", z: 0.1 });
+        gsap.set("[data-floating-piece]", { transformOrigin: "50% 50%", z: 0.1 });
+        gsap.set("[data-copy] > *", { opacity: 0, y: compact ? 28 : 64 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: track,
+            // On narrow screens the card is almost a full screen, so start
+            // the story while it is still sliding in rather than leaving an
+            // empty dark screen until it pins.
+            start: compact ? "top 75%" : "top top",
+            end: "bottom bottom",
+            scrub: compact ? 0.5 : 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        if (compact) {
+          // Same story as on desktop, but tuned for a narrow viewport where the
+          // copy and the phone share one screen. No blur filters: they are
+          // expensive to animate on phones and cause visible stutter.
+          tl.to("[data-copy] > *", {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            stagger: 0.08,
+            ease: "power2.out",
+          }, 0)
+            .fromTo("[data-phone]",
+              { y: 150, z: -320, rotationX: 16, scale: 0.82, autoAlpha: 0 },
+              { y: 0, z: 0, rotationX: 0, scale: 1, autoAlpha: 1, duration: 1.15, ease: "power2.out", immediateRender: true },
+              0.12)
+            .fromTo("[data-floating-piece]",
+              { y: 54, z: -120, rotationX: -22, autoAlpha: 0 },
+              { y: 0, z: 0, rotationX: 0, autoAlpha: 1, stagger: 0.08, duration: 0.7, ease: "power2.out", immediateRender: true },
+              0.62)
+            .to({}, { duration: 0.45 })
+            .to("[data-copy] > *", {
+              y: -30, autoAlpha: 0, stagger: 0.04, duration: 0.5,
+            }, ">")
+            .to("[data-floating-piece]", {
+              y: -40, z: -140, scale: 0.9, rotationX: -8, autoAlpha: 0, stagger: 0.05, duration: 0.55,
+            }, "<")
+            .to("[data-phone]", {
+              y: -90, z: -240, rotationX: -16, rotationY: -10, scale: 0.8, autoAlpha: 0, duration: 0.65,
+            }, "<");
+          return;
+        }
+
+        tl.to("[data-copy] > *", {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          stagger: 0.18,
+          ease: "power2.out",
+        }, 0)
+          .fromTo("[data-phone]",
+            { y: 420, z: -600, rotationX: 26, scale: 0.72, autoAlpha: 0, filter: "blur(18px)", immediateRender: true },
+            { y: 0, z: 0, rotationX: 0, scale: 1, autoAlpha: 1, filter: "blur(0px)", duration: 1.6, ease: "power2.out" },
+            0.15)
+          .fromTo("[data-floating-piece]",
+            { y: 90, z: -180, rotationX: -36, autoAlpha: 0, filter: "blur(14px)", immediateRender: true },
+            { y: 0, z: 0, rotationX: 0, autoAlpha: 1, filter: "blur(0px)", stagger: 0.22, duration: 1.1, ease: "power2.out" },
+            1.0)
+          .to({}, { duration: 0.9 })
+          .to("[data-copy] > *", {
+            y: -90, autoAlpha: 0, filter: "blur(10px)", stagger: 0.1, duration: 0.9,
+          }, ">")
+          .to("[data-floating-piece]", {
+            y: -90, z: -260, scale: 0.88, rotationX: -10, autoAlpha: 0, filter: "blur(12px)", stagger: 0.1, duration: 1.2,
+          }, "<")
+          .to("[data-phone]", {
+            y: -220, z: -500, rotationX: -26, rotationY: -18, scale: 0.62, autoAlpha: 0, filter: "blur(18px)", duration: 1.4,
+          }, "<");
+      },
+      root
+    );
+
+    return () => mm.revert();
   }, []);
 
   useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
     const handleMouseMove = (event: MouseEvent) => {
       cancelAnimationFrame(requestRef.current);
       requestRef.current = requestAnimationFrame(() => {
