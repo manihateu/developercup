@@ -455,12 +455,6 @@ export function Keyboard3D() {
         </Canvas>
       </div>
       <LoadingHud />
-      <div className="kb-stage-meta">
-        <span className="kb-hint">
-          <span className="kb-hint__dot" aria-hidden="true" />
-          Зажмите и крутите · клик — нажатие клавиши
-        </span>
-      </div>
     </div>
   );
 }
