@@ -110,15 +110,6 @@
     gap: 36px;
   }
 
-  .hero__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 44px;
-  }
-
-  .hero__aside {
-    max-width: 620px;
-  }
-
   .stack-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
@@ -197,6 +188,12 @@
 
   .section {
     min-height: 0;
+  }
+
+  .hero__dots {
+    opacity: 0.48;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .reviews-grid {
@@ -495,10 +492,6 @@
     --stagger: 44px;
   }
 
-  .hero__aside {
-    display: none;
-  }
-
   .contact-form,
   .contact-points {
     padding: 18px;
@@ -757,12 +750,10 @@
     animation: none;
   }
 
-  .hero-console__line,
-  .hero-console__caret {
-    opacity: 1;
-    transform: none;
+  .clients__row {
     animation: none;
   }
+
 
   .topic-select__panel,
   .btn--submit.is-sending::after,

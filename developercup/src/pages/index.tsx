@@ -11,6 +11,7 @@ import {
 import { CaseCard } from "@/components/site/CaseCard";
 import { ClientsMarquee } from "@/components/site/ClientsMarquee";
 import { ContactForm } from "@/components/site/ContactForm";
+import { HeroDots } from "@/components/site/HeroDots";
 import { Stars } from "@/components/site/Stars";
 import { getProjects, getReviews, getTrustedBy, type Project, type Review, type TrustedBy } from "@/lib/content";
 import { SERVICES } from "@/lib/services";
@@ -101,9 +102,9 @@ export default function Home({ projects, reviews, logos }: HomeProps) {
       </Head>
 
       <section className="hero">
+        <HeroDots />
         <div className="wrap">
-          <div className="hero__grid">
-            <div className="hero__copy">
+          <div className="hero__copy">
               <div data-enter="" >
                 <span className="kicker">Веб-студия · полный цикл</span>
               </div>
@@ -137,53 +138,6 @@ export default function Home({ projects, reviews, logos }: HomeProps) {
                   <span>{plural(STACK_COUNT, ["технология", "технологии", "технологий"])}</span>
                 </div>
               </div>
-            </div>
-
-            <div className="hero__aside" data-enter="">
-              <div className="hero-console">
-                <div className="hero-console__bar">
-                  <span className="hero-console__dots" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span className="hero-console__file">release / pipeline</span>
-                  <span className="hero-console__tag">prod</span>
-                </div>
-                <div className="hero-console__body" aria-hidden="true">
-                  <p className="hero-console__line hero-console__line--cmd">
-                    <span className="hero-console__prompt">$</span> npm run build
-                  </p>
-                  <p className="hero-console__line">
-                    <span className="hero-console__mark">▲</span> Next.js · App Router
-                  </p>
-                  <p className="hero-console__line">
-                    <span className="hero-console__mark">✓</span> Compiled successfully
-                  </p>
-                  <p className="hero-console__line">
-                    <span className="hero-console__mark">✓</span> Types and lint checked
-                  </p>
-                  <p className="hero-console__line hero-console__line--ready">
-                    <span className="hero-console__mark">→</span> Ready on production
-                    <span className="hero-console__caret" aria-hidden="true" />
-                  </p>
-                </div>
-                <div className="hero-console__stages">
-                  {STEPS.map((step, index) => (
-                    <div
-                      className={
-                        "hero-stage" + (index === STEPS.length - 1 ? " hero-stage--active" : "")
-                      }
-                      key={step.title}
-                    >
-                      <span className="hero-stage__dot" aria-hidden="true" />
-                      <span className="hero-stage__label">{step.title}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <p className="hero-console__caption">Путь проекта — от брифа до релиза</p>
-            </div>
           </div>
         </div>
       </section>
