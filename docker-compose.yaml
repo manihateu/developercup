@@ -10,9 +10,16 @@ services:
     environment:
       - JWT_SECRET=nik852!!!A
       - ADMIN_PASSWORD=nik852!!!A
+      - DATABASE_PATH=/app/storage/database.db
     volumes:
       - ./developercup/public/uploads:/app/public/uploads
       - ./developercup/data:/app/data
+      # SQLite хранится в именованном volume, а не на bind mount с хоста:
+      # так надёжнее работают блокировки и fsync.
+      - app-db:/app/storage
+
+volumes:
+  app-db:
 
 networks:
   app-network:
