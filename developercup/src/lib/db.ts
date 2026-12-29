@@ -3,7 +3,33 @@ import path from 'path';
 import fs from 'fs';
 import { slugify } from './slug';
 
-const dbPath = path.join(process.cwd(), 'data', 'database.db');
+const legacyDbPath = path.join(process.cwd(), 'data', 'database.db');
+// По умолчанию БД лежит рядом с seed-файлами, но в Docker её можно вынести
+// на отдельный volume через DATABASE_PATH (bind mount на хосте плохо дружит
+// с блокировками и fsync SQLite).
+const dbPath = process.env.DATABASE_PATH
+  ? path.resolve(process.env.DATABASE_PATH)
+  : legacyDbPath;
+
+// Если БД перенесена в новый volume, один раз копируем туда существующую базу,
+// чтобы не потерять данные при переходе со старого bind mount.
+function prepareDatabaseFile() {
+  const dir = path.dirname(dbPath);
+  fs.mkdirSync(dir, { recursive: true });
+
+  if (dbPath === legacyDbPath || fs.existsSync(dbPath) || !fs.existsSync(legacyDbPath)) {
+    return;
+  }
+
+  fs.copyFileSync(legacyDbPath, dbPath);
+  for (const suffix of ['-journal', '-wal']) {
+    const legacySidecar = legacyDbPath + suffix;
+    if (fs.existsSync(legacySidecar) && !fs.existsSync(dbPath + suffix)) {
+      fs.copyFileSync(legacySidecar, dbPath + suffix);
+    }
+  }
+  console.log(`[db] Скопирована существующая база: ${legacyDbPath} -> ${dbPath}`);
+}
 
 let instance: Database.Database | null = null;
 
@@ -179,7 +205,7 @@ function seedDatabase(db: Database.Database) {
 // обращении к БД уже в запущенном приложении.
 function getDb(): Database.Database {
   if (instance) return instance;
-  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  prepareDatabaseFile();
   const db = new Database(dbPath);
   db.pragma('busy_timeout = 5000');
   db.pragma('foreign_keys = ON');

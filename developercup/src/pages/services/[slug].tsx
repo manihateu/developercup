@@ -132,8 +132,6 @@ export default function ServicePage({ service }: ServiceProps) {
   const others = SERVICES.filter((item) => item.slug !== service.slug);
 
   const heroRef = useRef<HTMLElement>(null);
-  const storyRef = useRef<HTMLElement>(null);
-
   const { scrollYProgress: pageProgress } = useScroll();
   const pageScaleX = useSpring(pageProgress, { stiffness: 140, damping: 28, restDelta: 0.001 });
 
@@ -144,15 +142,6 @@ export default function ServicePage({ service }: ServiceProps) {
   const heroY = useTransform(heroProgress, [0, 1], [0, 90]);
   const heroOpacity = useTransform(heroProgress, [0, 0.8], [1, 0.28]);
   const panelY = useTransform(heroProgress, [0, 1], [0, -40]);
-  const glowY = useTransform(heroProgress, [0, 1], [0, 140]);
-  const glowX = useTransform(heroProgress, [0, 1], [0, -50]);
-
-  const { scrollYProgress: storyProgress } = useScroll({
-    target: storyRef,
-    offset: ["start 0.8", "end 0.6"],
-  });
-  const storyGlowY = useTransform(storyProgress, [0, 1], [30, -30]);
-
   const fadeUp = (delay = 0, distance = 22) => ({
     initial: reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: distance },
     animate: { opacity: 1, y: 0 },
@@ -249,11 +238,9 @@ export default function ServicePage({ service }: ServiceProps) {
             </motion.aside>
           </div>
         </div>
-        <motion.div className="service-hero__glow" aria-hidden="true" style={reduce ? undefined : { y: glowY, x: glowX }} />
       </section>
 
-      <section className="page-section page-section--line service-story" ref={storyRef}>
-        <motion.div className="service-story__glow" aria-hidden="true" style={reduce ? undefined : { y: storyGlowY }} />
+      <section className="page-section page-section--line service-story">
         <div className="wrap">
           <div className="service-story__layout">
             <motion.aside className="service-story__aside" {...inView(0)}>
