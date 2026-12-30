@@ -7,12 +7,17 @@ services:
       - "3228:3000"
     networks:
       - app-network
+    security_opt:
+      - seccomp:unconfined
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
     environment:
       - JWT_SECRET=nik852!!!A
       - ADMIN_PASSWORD=nik852!!!A
+      - TMPDIR=/app/data/tmp
     volumes:
-      - ./developercup/public/uploads:/app/public/uploads
-      - ./developercup/data:/app/data
+      - ./developercup/public/uploads:/app/public/uploads:z
+      - ./developercup/data:/app/data:z
 
 networks:
   app-network:
