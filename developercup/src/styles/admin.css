@@ -552,12 +552,6 @@
   color: #a99bbd;
 }
 
-.login__aside .brand__mark {
-  border-color: rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: #c9b6ff;
-}
-
 .login__aside-copy {
   margin-top: auto;
   max-width: 480px;

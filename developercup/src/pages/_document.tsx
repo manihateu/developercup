@@ -15,6 +15,8 @@ export default function Document() {
         <meta name="page-type" content="service" />
         <meta name="site-kind" content="other" />
         <meta name="theme-color" content="#ffffff" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="canonical" href="https://developercup.tech/" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="ru_RU" />
