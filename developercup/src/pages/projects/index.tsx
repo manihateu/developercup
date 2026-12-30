@@ -6,17 +6,7 @@ import { getProjects, type Project } from "@/lib/content";
 
 type ProjectsProps = { projects: Project[] };
 
-function plural(value: number, forms: [string, string, string]) {
-  const mod10 = value % 10;
-  const mod100 = value % 100;
-  if (mod10 === 1 && mod100 !== 11) return forms[0];
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
-  return forms[2];
-}
-
 export default function ProjectsPage({ projects }: ProjectsProps) {
-  const technologies = new Set(projects.flatMap((project) => project.tags));
-
   return (
     <>
       <Head>
@@ -38,16 +28,6 @@ export default function ProjectsPage({ projects }: ProjectsProps) {
                 задача и технологии.
               </p>
             </div>
-            <div className="page-hero__aside">
-              <div className="page-hero__stat">
-                <b>{projects.length}</b>
-                <span>{plural(projects.length, ["проект", "проекта", "проектов"])} в портфолио</span>
-              </div>
-              <div className="page-hero__stat">
-                <b>{technologies.size}</b>
-                <span>{plural(technologies.size, ["технология", "технологии", "технологий"])} в проектах</span>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -61,14 +41,31 @@ export default function ProjectsPage({ projects }: ProjectsProps) {
               {projects.map((project) => {
                 const content = (
                   <>
-                    <h2>{project.title}</h2>
-                    <p>{project.description}</p>
-                    <div className="project-row__meta">
-                      {project.tags.slice(0, 3).map((tag) => (
-                        <span className="chip" key={tag}>
-                          {tag}
-                        </span>
-                      ))}
+                    <div className="project-row__media">
+                      <span className="project-row__media-fallback" aria-hidden="true">
+                        {project.title.trim().charAt(0).toUpperCase()}
+                      </span>
+                      {project.image && (
+                        <img
+                          src={project.image}
+                          alt={`Интерфейс проекта ${project.title}`}
+                          loading="lazy"
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                          }}
+                        />
+                      )}
+                    </div>
+                    <div className="project-row__body">
+                      <h2>{project.title}</h2>
+                      <p>{project.description}</p>
+                      <div className="project-row__meta">
+                        {project.tags.slice(0, 3).map((tag) => (
+                          <span className="chip" key={tag}>
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                     {project.slug && (
                       <span className="project-row__arrow" aria-hidden="true">

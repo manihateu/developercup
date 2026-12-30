@@ -721,6 +721,10 @@ html[data-theme="dark"] .theme-toggle__moon {
   margin-bottom: clamp(32px, 5vh, 56px);
 }
 
+.section-head--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .section-head h2 {
   font-size: clamp(34px, 4.2vw, 56px);
   letter-spacing: -0.032em;
@@ -811,46 +815,6 @@ html[data-theme="dark"] .theme-toggle__moon {
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 32px;
-}
-
-.hero__facts {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: start;
-  gap: 0;
-  margin-top: 40px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-}
-
-.hero__fact {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-right: clamp(20px, 3vw, 36px);
-  margin-right: clamp(20px, 3vw, 36px);
-  border-right: 1px solid var(--line);
-}
-
-.hero__fact:last-child {
-  border-right: 0;
-  margin-right: 0;
-  padding-right: 0;
-}
-
-.hero__fact b {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-}
-
-.hero__fact span {
-  font-family: var(--font-mono), monospace;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted-2);
 }
 
 /* ------------------------------------------------------------------
@@ -1901,8 +1865,7 @@ html[data-theme="dark"] .theme-toggle__moon {
 
 .page-hero__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-  gap: 48px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   width: 100%;
 }
@@ -1920,35 +1883,6 @@ html[data-theme="dark"] .theme-toggle__moon {
   max-width: 52ch;
   color: var(--muted);
   font-size: clamp(16px, 1.4vw, 18px);
-}
-
-.page-hero__aside {
-  padding-bottom: 6px;
-  display: grid;
-  gap: 18px;
-  justify-items: start;
-}
-
-.page-hero__stat {
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-  width: 100%;
-}
-
-.page-hero__stat b {
-  display: block;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.page-hero__stat span {
-  font-family: var(--font-mono), monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted-2);
 }
 
 .page-section {
@@ -1987,10 +1921,10 @@ html[data-theme="dark"] .theme-toggle__moon {
 
 .project-row {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr) 150px 40px;
-  gap: 24px;
+  grid-template-columns: clamp(140px, 17vw, 200px) minmax(0, 1fr) 44px;
+  gap: clamp(16px, 3vw, 32px);
   align-items: center;
-  padding: clamp(22px, 3.4vh, 34px) 0;
+  padding: clamp(20px, 3vh, 28px) 0;
   border-bottom: 1px solid var(--line);
   transition: background-color 0.2s ease, padding-left 0.2s ease;
   border-radius: 2px;
@@ -1999,6 +1933,54 @@ html[data-theme="dark"] .theme-toggle__moon {
 .project-row:hover {
   padding-left: 14px;
   background: var(--surface);
+}
+
+.project-row__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.project-row__media img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.4s ease;
+}
+
+.project-row:hover .project-row__media img {
+  transform: scale(1.03);
+}
+
+.project-row__media-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background-color: var(--accent-soft);
+  background-image:
+    linear-gradient(to right, var(--accent-soft-2) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--accent-soft-2) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--accent);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.project-row__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .project-row h2 {
@@ -2011,7 +1993,7 @@ html[data-theme="dark"] .theme-toggle__moon {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.55;
-  max-width: 46ch;
+  max-width: 56ch;
 }
 
 .project-row__meta {
@@ -2019,6 +2001,7 @@ html[data-theme="dark"] .theme-toggle__moon {
   flex-wrap: wrap;
   gap: 6px;
   justify-content: flex-start;
+  margin-top: 4px;
 }
 
 .project-row__arrow {

@@ -15,7 +15,7 @@ import { HeroDots } from "@/components/site/HeroDots";
 import { Stars } from "@/components/site/Stars";
 import { getProjects, getReviews, getTrustedBy, type Project, type Review, type TrustedBy } from "@/lib/content";
 import { SERVICES } from "@/lib/services";
-import { STACK_COUNT, STACK_GROUPS } from "@/lib/site";
+import { STACK_GROUPS } from "@/lib/site";
 
 type HomeProps = {
   projects: Project[];
@@ -42,14 +42,6 @@ const STEPS = [
   },
 ];
 
-function plural(value: number, forms: [string, string, string]) {
-  const mod10 = value % 10;
-  const mod100 = value % 100;
-  if (mod10 === 1 && mod100 !== 11) return forms[0];
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
-  return forms[2];
-}
-
 const CONTACT_POINTS = [
   {
     title: "Заявка",
@@ -68,29 +60,7 @@ const CONTACT_POINTS = [
   },
 ];
 
-const FRONTEND_TAGS = new Set([
-  "React",
-  "Next.js",
-  "Three.js",
-  "TypeScript",
-  "Tailwind",
-  "Effector",
-  "Framer Motion",
-  "React Aria",
-  "Vue",
-  "Nuxt",
-  "Svelte",
-]);
-
 export default function Home({ projects, reviews, logos }: HomeProps) {
-  const webProjects = projects.filter(
-    (project) => !project.tags.includes("React Native")
-  );
-  const frontendProjects = webProjects.filter((project) =>
-    project.tags.some((tag) => FRONTEND_TAGS.has(tag))
-  );
-  const cases = (frontendProjects.length ? frontendProjects : webProjects).slice(0, 2);
-
   return (
     <>
       <Head>
@@ -123,20 +93,6 @@ export default function Home({ projects, reviews, logos }: HomeProps) {
                 <Link href="/projects" className="btn btn--ghost">
                   Смотреть проекты
                 </Link>
-              </div>
-              <div className="hero__facts" data-enter="" >
-                <div className="hero__fact">
-                  <b>{projects.length}</b>
-                  <span>{plural(projects.length, ["проект", "проекта", "проектов"])}</span>
-                </div>
-                <div className="hero__fact">
-                  <b>{logos.length}</b>
-                  <span>{plural(logos.length, ["клиент", "клиента", "клиентов"])}</span>
-                </div>
-                <div className="hero__fact">
-                  <b>{STACK_COUNT}</b>
-                  <span>{plural(STACK_COUNT, ["технология", "технологии", "технологий"])}</span>
-                </div>
               </div>
           </div>
         </div>
@@ -174,18 +130,15 @@ export default function Home({ projects, reviews, logos }: HomeProps) {
 
       <section className="section section--surface" id="cases">
         <div className="wrap">
-          <div className="section-head">
+          <div className="section-head section-head--single">
             <div>
               <span className="kicker">Кейсы</span>
-              <h2>Фронтенд-проекты</h2>
+              <h2>Проекты</h2>
             </div>
-            <p className="section-head__lead">
-              Задача, решение и стек — проекты подтягиваются из админки.
-            </p>
           </div>
-          {cases.length > 0 ? (
+          {projects.length > 0 ? (
             <div className="cases-grid">
-              {cases.map((project, index) => (
+              {projects.map((project, index) => (
                 <CaseCard project={project} index={index} key={project.id} />
               ))}
             </div>

@@ -80,7 +80,3 @@ export const STACK_GROUPS: StackGroup[] = [
   },
 ];
 
-export const STACK_COUNT = STACK_GROUPS.reduce(
-  (total, group) => total + group.items.length,
-  0
-);

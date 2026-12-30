@@ -18,7 +18,7 @@ export function CaseCard({ project, index }: CaseCardProps) {
     <>
       <div className="case-card__media">
         <div className="case-fallback" aria-hidden="true">
-          <span className="case-fallback__tag">Frontend case</span>
+          <span className="case-fallback__tag">Проект</span>
           <strong>{project.title}</strong>
           <span className="case-fallback__stack">{project.tags.slice(0, 3).join(" · ")}</span>
         </div>
@@ -33,7 +33,7 @@ export function CaseCard({ project, index }: CaseCardProps) {
           />
         )}
         <span className="case-card__number">0{index + 1}</span>
-        <span className="case-card__kind">Фронтенд</span>
+        <span className="case-card__kind">{project.tags[0] ?? "Проект"}</span>
       </div>
       <div className="case-card__body">
         <div className="case-card__title-row">
