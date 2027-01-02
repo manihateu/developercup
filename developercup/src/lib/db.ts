@@ -103,6 +103,83 @@ export function initDatabase(db: Database.Database) {
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_trusted_by_order ON trusted_by(\`order\`)
   `);
+
+  // Аналитика: сессии, события и заявки.
+  // Идентификаторы анонимные, IP-адреса и User-Agent в базе не хранятся.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS analytics_sessions (
+      id TEXT PRIMARY KEY,
+      visitor_id TEXT NOT NULL,
+      started_at INTEGER NOT NULL,
+      last_seen_at INTEGER NOT NULL,
+      engaged_ms INTEGER NOT NULL DEFAULT 0,
+      entry_path TEXT NOT NULL DEFAULT '/',
+      exit_path TEXT NOT NULL DEFAULT '/',
+      referrer TEXT,
+      source TEXT NOT NULL DEFAULT 'Прямой заход',
+      utm_source TEXT,
+      utm_medium TEXT,
+      utm_campaign TEXT,
+      device TEXT NOT NULL DEFAULT 'desktop',
+      browser TEXT NOT NULL DEFAULT 'Другое',
+      os TEXT NOT NULL DEFAULT 'Другое',
+      screen TEXT,
+      language TEXT,
+      pageviews INTEGER NOT NULL DEFAULT 0,
+      clicks INTEGER NOT NULL DEFAULT 0,
+      cta_clicks INTEGER NOT NULL DEFAULT 0,
+      scroll_depth INTEGER NOT NULL DEFAULT 0,
+      form_started INTEGER NOT NULL DEFAULT 0,
+      form_attempts INTEGER NOT NULL DEFAULT 0,
+      form_errors INTEGER NOT NULL DEFAULT 0,
+      leads INTEGER NOT NULL DEFAULT 0,
+      is_bot INTEGER NOT NULL DEFAULT 0
+    )
+  `);
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS analytics_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      session_id TEXT,
+      visitor_id TEXT,
+      type TEXT NOT NULL,
+      path TEXT,
+      label TEXT,
+      href TEXT,
+      section TEXT,
+      value INTEGER,
+      duration_ms INTEGER,
+      is_cta INTEGER NOT NULL DEFAULT 0,
+      meta TEXT,
+      created_at INTEGER NOT NULL
+    )
+  `);
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS analytics_leads (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      session_id TEXT,
+      visitor_id TEXT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      topic TEXT,
+      message TEXT,
+      page TEXT,
+      created_at INTEGER NOT NULL
+    )
+  `);
+
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_analytics_sessions_started ON analytics_sessions(started_at);
+    CREATE INDEX IF NOT EXISTS idx_analytics_sessions_visitor ON analytics_sessions(visitor_id);
+    CREATE INDEX IF NOT EXISTS idx_analytics_sessions_source ON analytics_sessions(source);
+    CREATE INDEX IF NOT EXISTS idx_analytics_events_created ON analytics_events(created_at);
+    CREATE INDEX IF NOT EXISTS idx_analytics_events_session ON analytics_events(session_id);
+    CREATE INDEX IF NOT EXISTS idx_analytics_events_type ON analytics_events(type, created_at);
+    CREATE INDEX IF NOT EXISTS idx_analytics_events_path ON analytics_events(path, type);
+    CREATE INDEX IF NOT EXISTS idx_analytics_leads_created ON analytics_leads(created_at);
+    CREATE INDEX IF NOT EXISTS idx_analytics_leads_session ON analytics_leads(session_id);
+  `);
 }
 
 type ProjectSeed = {

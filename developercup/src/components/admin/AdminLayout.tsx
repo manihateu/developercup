@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import {
+  Activity,
   ArrowUpRight,
   Building2,
   FolderKanban,
@@ -15,13 +16,14 @@ import { ThemeToggle } from "@/components/site/ThemeToggle";
 type AdminLayoutProps = {
   title: string;
   description?: string;
-  active: "overview" | "projects" | "reviews" | "trusted";
+  active: "overview" | "analytics" | "projects" | "reviews" | "trusted";
   actions?: ReactNode;
   children: ReactNode;
 };
 
 const NAV = [
   { href: "/admin", key: "overview", label: "Обзор", icon: LayoutDashboard },
+  { href: "/admin/analytics", key: "analytics", label: "Аналитика", icon: Activity },
   { href: "/admin/projects", key: "projects", label: "Проекты", icon: FolderKanban },
   { href: "/admin/reviews", key: "reviews", label: "Отзывы", icon: MessageSquareQuote },
   { href: "/admin/trusted-by", key: "trusted", label: "Клиенты", icon: Building2 },

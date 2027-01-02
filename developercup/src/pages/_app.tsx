@@ -8,6 +8,7 @@ import { manrope, mono } from "@/styles/fonts";
 import { ThemeProvider } from "@/lib/theme";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { AnalyticsTracker } from "@/components/site/AnalyticsTracker";
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
@@ -33,6 +34,7 @@ export default function App({ Component, pageProps }: AppProps) {
         )}
         {!isAdminPage && <SiteFooter />}
       </div>
+      <AnalyticsTracker />
     </ThemeProvider>
   );
 }

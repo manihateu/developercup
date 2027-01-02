@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import {
   Bot,
   Boxes,
@@ -8,6 +8,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { TopicSelect, type TopicOption } from "@/components/site/TopicSelect";
+import { getFormAnalyticsContext, trackFormStart } from "@/lib/analytics-client";
 
 type Status = { type: "ok" | "error"; text: string } | null;
 
@@ -55,12 +56,19 @@ const TOPIC_OPTIONS: TopicOption[] = [
 export function ContactForm() {
   const [status, setStatus] = useState<Status>(null);
   const [sending, setSending] = useState(false);
+  const formStartedRef = useRef(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
     topic: DEFAULT_TOPIC,
     message: "",
   });
+
+  function markFormStarted() {
+    if (formStartedRef.current) return;
+    formStartedRef.current = true;
+    trackFormStart({ label: "contact_form", section: "contact" });
+  }
 
   function update(field: "name" | "email" | "topic" | "message", value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -69,13 +77,20 @@ export function ContactForm() {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    markFormStarted();
     setSending(true);
     setStatus(null);
+    const analytics = getFormAnalyticsContext();
     try {
       const response = await fetch("/api/sendForm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          visitorId: analytics.visitorId,
+          sessionId: analytics.sessionId,
+          page: analytics.page,
+        }),
       });
       if (!response.ok) throw new Error("request failed");
       setStatus({ type: "ok", text: "Заявка отправлена. Ответим на email из формы." });
@@ -98,7 +113,13 @@ export function ContactForm() {
       : "Отправить заявку";
 
   return (
-    <form className="contact-form" onSubmit={onSubmit}>
+    <form
+      className="contact-form"
+      onSubmit={onSubmit}
+      onPointerDownCapture={markFormStarted}
+      onFocusCapture={markFormStarted}
+      onChangeCapture={markFormStarted}
+    >
       <div className="form-row">
         <div className="field">
           <label htmlFor="contact-name">Имя</label>
